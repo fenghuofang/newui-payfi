@@ -1,0 +1,41 @@
+{
+	"quoteKeys": [
+		"_t18",
+		"this.$t",
+		"$t",
+		"i18n.t"
+	],
+	"defaultLang": "zh",
+	"tempLangs": [
+		"zh",
+		"en",
+		"ko",
+		"ja",
+		"th"
+	],
+	"langPaths": "**/src/i18n/locale/**",
+	"transSourcePaths": "**/src/i18n/source/**",
+	"tempPaths": "**/src/i18n/temp/**",
+	"tempFileName": "",
+	"multiFolders": [
+		"src",
+		"pages"
+	],
+	"prefixKey": null,
+	"keyJoinStr": null,
+	"keyBoundaryChars": [
+		"\n",
+		">",
+		"<",
+		"}",
+		"{",
+		"(",
+		")"
+	],
+	"uncheckMissKeys": [],
+	"isSingleQuote": true,
+	"isHookImport": false,
+	"isOnlineTrans": true,
+	"baiduAppid": "",
+	"baiduSecrectKey": ""
+}

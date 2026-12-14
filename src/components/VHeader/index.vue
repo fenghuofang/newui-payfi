@@ -1,0 +1,620 @@
+<template>
+  <div :class="['header-wrap', isMobile ? 'header-wrap--mobile' : 'header-wrap--pc']">
+    <div class="header-container">
+      <div class="logo-block">
+        <img :src="logoIcon" alt="logo" class="logo-icon" />
+        <span class="logo-text">PayFi.Fun</span>
+      </div>
+      <template v-if="!isMobile">
+        <nav class="nav-block">
+          <ul class="nav-list">
+            <li v-for="v in navList" :key="v.key" class="nav-item" :class="{ 'nav-item--active': navKey === v.key }"
+              @click="onClick(v)">
+              <img :src="v.iconImg" alt="" class="nav-icon" />
+              <span class="nav-text">{{ _t18(v.name) }}</span>
+            </li>
+            <li class="nav-item" @click="openLink">
+              <img src="@/assets/imgs/tabIcon6.png" alt="" class="nav-icon">
+              <span class="nav-text">{{ _t18('my_32') }}</span>
+            </li>
+          </ul>
+        </nav>
+      </template>
+      <div class="action-block">
+        <template v-if="!isMobile">
+          <el-dropdown trigger="click" popper-class="lang-dropdown" @visible-change="handleDropdownVisible">
+            <div class="lang-switch">
+              <img :src="langIcon" alt="lang" />
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu :class="['lang-dropdown-menu', { 'is-open': dropdownVisible }]">
+                <el-dropdown-item v-for="v in settingStore.languageList" :key="v.key" @click="changeLanguage(v.key)">
+                  <div class="lang-option">
+                    <img :src="v.icon" alt="" />
+                    <span>{{ v.name }}</span>
+                  </div>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <div class="wallet-btn" @click="onWalletClick">
+            <span v-if="!useAddressCounter.userPrincipal">{{ _t18('header_connect') || 'Connect Wallet'
+              }}</span>
+            <span v-else>{{ formatStringWithPlaceholder(walletAddres) }}</span>
+          </div>
+        </template>
+        <template v-else>
+          <button class="menu-toggle menu-toggle--mobile" @click="drawerVisible = !drawerVisible">
+            <img :src="drawerVisible ? closeIcon : menuIcon" alt="menu" />
+          </button>
+        </template>
+      </div>
+    </div>
+  </div>
+  <!-- 遮罩层 + 菜单 -->
+  <transition name="fade">
+    <div v-if="drawerVisible" class="fixed inset-0 z-90">
+      <!-- 点击遮罩关闭 -->
+      <div class="absolute inset-0 bg-black bg-opacity-0.2" @click="drawerVisible = false"></div>
+
+      <!-- 菜单容器 -->
+      <div class="absolute right-0 top-[76px] menu-list" :class="{ 'menu-list--open': drawerVisible }">
+        <transition-group
+          tag="ul"
+          class="flex flex-col"
+          name="accordion"
+          appear
+        >
+          <li
+            v-for="(v, index) in navList"
+            :key="v.key"
+            class="cursor-pointer py-2 hover:bg-white/10"
+            :style="getAccordionDelay(index)"
+            @click="onClick(v)"
+          >
+            <img :src="v.iconImg" alt="" class="menu-icon w-20px h-20px" />
+            <span class="text-#19363f menu-txte">{{ _t18(v.name) }}</span>
+          </li>
+          <li
+            key="extra-link"
+            class="cursor-pointer py-2 hover:bg-white/10"
+            :style="getAccordionDelay(navList.length)"
+          >
+            <v-svg name="menu-1" width="18" height="18" fill="white" class="menu-icon" />
+            <span class="text-white menu-txte">
+              <a class="c-white" href="https://bkbtc.btcfirwa.fun/#/">{{ _t18('my_32') }}</a>
+            </span>
+          </li>
+        </transition-group>
+      </div>
+    </div>
+  </transition>
+  <!-- <el-drawer
+    v-model="drawerVisible"
+    direction="rtl"
+    class="bg-[#0B0B15]"
+    size="50%"
+  >
+    <ul class="flex flex-col">
+      <li
+        v-for="v in navList"
+        :key="v.key"
+        class="c-white cursor-pointer flex flex-col"
+        @click="onClick(v)"
+      >
+        <span class="my-[7px]">{{ v.name }}</span>
+      </li>
+    </ul>
+  </el-drawer> -->
+</template>
+
+<script setup>
+defineOptions({
+  name: 'VHeader',
+})
+import { ref, onMounted, watch, computed, nextTick } from 'vue'
+import useWeb3 from '@/hooks/useWeb3.js'
+import { useI18n } from 'vue-i18n'
+import { Fold } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
+import VSvg from '@/components/VSvg/index.vue'
+import { useAddressCounterStore } from '@/stores/user.js'
+import { ElMessageBox, ElLoading } from 'element-plus'
+import { _t18 } from '@/utils/public.js'
+import { useSettingStore } from '@/stores/setting.js'
+import { useScreen } from '@/hooks/useScreen'
+import { useLoadingOverlay } from '@/hooks/useLoadingOverlay.js'
+import logoIcon from '@/assets/imgs/logo-icon.png'
+import closeIcon from '@/assets/imgs/close.png'
+import menuIcon from '@/assets/imgs/menus.png'
+import tabIcon1 from '@/assets/imgs/hometaba1.png'
+import tabIcon2 from '@/assets/imgs/hometaba2.png'
+import tabIcon3 from '@/assets/imgs/hometaba3.png'
+import tabIcon4 from '@/assets/imgs/hometaba4.png'
+import tabIcon5 from '@/assets/imgs/hometaba5.png'
+
+const useAddressCounter = useAddressCounterStore()
+const router = useRouter()
+const { isMobile } = useScreen()
+const { createLoadingOptions } = useLoadingOverlay()
+
+const { captionAccount, contractLogin, formatStringWithPlaceholder } = useWeb3()
+const walletAddres = computed(() => {
+  return useAddressCounter.userPrincipal
+})
+// 监听 computed 的值
+watch(walletAddres, (newValue, oldValue) => {
+  if (!newValue || newValue === oldValue) return
+  location.reload()
+})
+const { t, locale } = useI18n()
+const maskString = (str) => {
+  // 确保字符串长度大于8，否则直接返回原字符串
+  if (str.length <= 8) {
+    return str
+  }
+
+  // 截取前四位和后四位，中间用“*”填充
+  const masked = '...' + str.slice(-4)
+  return masked
+}
+const navKey = ref('1')
+const navList = computed(() => {
+  return [
+    {
+      key: '1',
+      name: 'header_1', //交易
+      iconSvg: 'menu-1',
+      iconImg: tabIcon1,
+      path: '/trade',
+    },
+    {
+      key: '2',
+      name: 'header_2', //划转
+      iconSvg: 'menu-2',
+      iconImg: tabIcon2,
+      path: '/shineUpon',
+    },
+    {
+      key: '3',
+      name: 'header_3', //流动性
+      iconSvg: 'menu-3',
+      iconImg: tabIcon3,
+      path: '/fluidity',
+    },
+    {
+      key: '4',
+      name: 'my_20', //创建
+      iconSvg: 'menu-4',
+      iconImg: tabIcon4,
+      path: '/coinIssuance',
+    },
+    {
+      key: '5',
+      name: 'my_19', //我的
+      iconSvg: 'menu-5',
+      iconImg: tabIcon5,
+      path: '/my',
+    },
+  ]
+})
+
+const navIconColor = computed(() => (isMobile.value ? '#FFFFFF' : '#1D4E63'))
+
+const onClick = (item) => {
+  drawerVisible.value = false
+  if (!item.path) return
+  navKey.value = item.key
+  router.push(item.path)
+}
+const openLink = () => {
+  window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
+}
+//点击推出登录
+const LOGOOUT = async () => {
+  const $t = _t18('header_6', { t })
+  ElMessageBox.confirm($t, '', {
+    confirmButtonText: _t18('header_7', { t }), // 自定义确定按钮文字
+    cancelButtonText: _t18('header_8', { t }), // 自定义取消按钮文字
+    type: 'warning', // 提示框类型，可选（如 warning、success、info、error）
+  })
+    .then(() => {
+      useAddressCounter.setLogoout()
+    })
+    .catch(() => {
+      // catch error
+    })
+}
+const drawerVisible = ref(false)
+const dropdownVisible = ref(false)
+const settingStore = useSettingStore()
+
+const langIcon = computed(() => {
+  return settingStore.languageList.find((v) => v.key === settingStore.language).icon
+})
+
+const changeLanguage = (lang) => {
+  settingStore.setLanguage(lang)
+  window.location.reload()
+}
+//点击登录
+const LOGO = async () => {
+  contractLogin()
+}
+const onWalletClick = () => {
+  if (useAddressCounter.userPrincipal) {
+    LOGOOUT()
+    return
+  }
+  LOGO()
+}
+const getAccordionDelay = (index) => {
+  const base = 70
+  return {
+    transitionDelay: `${index * base}ms`,
+    '--menu-item-delay': `${index * base}ms`,
+  }
+}
+const handleDropdownVisible = async (visible) => {
+  if (visible) {
+    dropdownVisible.value = false
+    await nextTick()
+    requestAnimationFrame(() => {
+      dropdownVisible.value = true
+    })
+  } else {
+    dropdownVisible.value = false
+  }
+}
+onMounted(async () => {
+  if (!useAddressCounter.userPrincipal) {
+    const loadingInstance = ElLoading.service(createLoadingOptions({ fullscreen: true }))
+    try {
+      await contractLogin()
+    } finally {
+      loadingInstance.close()
+    }
+  }
+})
+</script>
+
+<style scoped lang="scss">
+.header-wrap {
+  width: 100%;
+  height: 76px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  display: flex;
+  justify-content: center;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+  backdrop-filter: blur(18px);
+}
+
+.header-wrap--mobile {
+  background: #ffffff;
+  box-shadow: 0 14px 28px rgba(13, 39, 58, 0.08);
+}
+
+.header-wrap--pc {
+  // background: rgba(246, 250, 253, 0.95);
+  box-shadow: 0 18px 48px rgba(18, 53, 72, 0.12);
+}
+
+.header-container {
+  width: 100%;
+  max-width: 1280px;
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-wrap--mobile .header-container {
+  max-width: 375px;
+  padding: 0 20px;
+}
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-wrap--mobile .logo-text {
+  font-size: 16px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #19363f;
+}
+
+.nav-block {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  color: #1d4e63;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover,
+.nav-item--active {
+  background: rgba(25, 83, 103, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(25, 83, 103, 0.18);
+}
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-text {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.action-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lang-switch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(29, 78, 99, 0.12);
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.lang-switch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.lang-option img {
+  width: 24px;
+  height: 24px;
+}
+
+.wallet-btn {
+  min-width: 156px;
+  height: 42px;
+  padding: 0 26px;
+  border-radius: 21px;
+  background: linear-gradient(95deg, #123e53 0%, #1a5f75 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 14px 28px rgba(18, 62, 83, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wallet-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(18, 62, 83, 0.36);
+}
+
+.menu-toggle {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.menu-toggle--mobile {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(25, 54, 63, 0.08);
+  border: 1px solid rgba(25, 54, 63, 0.08);
+}
+
+.menu-toggle img {
+  width: 100%;
+  height: 100%;
+}
+
+.menu-toggle--mobile img {
+  width: 100%;
+  height: 100%;
+}
+
+.btn {
+  box-shadow: inset 0 -2px 12px 0 rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.menus {
+  width: 44px;
+  height: 44px;
+}
+
+.menu-list {
+  width: 100%;
+  border-radius: 8px;
+  background: #FFF;
+  backdrop-filter: blur(2px);
+  color: #19363f;
+  --menu-item-delay: 0ms;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    border-bottom: 1px solid #dae8ff4d;
+    padding: 15px 0;
+    color: #19363f;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .menu-icon {
+      justify-self: end;
+      padding-right: 4px;
+    }
+
+    .menu-txte {
+      padding-left: 4px;
+      font-size: 16px;
+    }
+  }
+}
+
+.menu-list {
+  li {
+    .menu-icon {
+      opacity: 0;
+      transform: translate(-26px, 14px) scale(0.86);
+      transition: opacity 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+      transition-delay: calc(var(--menu-item-delay));
+    }
+
+    .menu-txte {
+      opacity: 0;
+      transform: translate(26px, 14px) scale(0.9);
+      transition: opacity 0.42s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+      transition-delay: calc(var(--menu-item-delay) + 60ms);
+    }
+  }
+}
+
+.menu-list--open {
+  li {
+    .menu-icon {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+      transition-delay: calc(var(--menu-item-delay) + 90ms);
+    }
+
+    .menu-txte {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+      transition-delay: calc(var(--menu-item-delay) + 140ms);
+    }
+  }
+}
+
+:deep(.fade-enter-active),
+:deep(.fade-leave-active) {
+  transition: opacity 0.3s ease;
+}
+
+:deep(.fade-enter-from),
+:deep(.fade-leave-to) {
+  opacity: 0;
+}
+
+:deep(.fade-enter-active .menu-list),
+:deep(.fade-leave-active .menu-list) {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+:deep(.fade-enter-from .menu-list),
+:deep(.fade-leave-to .menu-list) {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
+:deep(.lang-dropdown.el-dropdown__popper.el-popper) {
+  transform-origin: top;
+
+  &.el-zoom-in-top-enter-active,
+  &.el-zoom-in-top-leave-active {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  &.el-zoom-in-top-enter-from,
+  &.el-zoom-in-top-leave-to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+:deep(.lang-dropdown-menu) {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+:deep(.lang-dropdown-menu.is-open) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+:deep(.lang-dropdown-menu .el-dropdown-menu__item) {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+:deep(.lang-dropdown-menu.is-open .el-dropdown-menu__item) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+:deep(.accordion-enter-active),
+:deep(.accordion-leave-active),
+:deep(.accordion-appear-active) {
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+:deep(.accordion-enter-from),
+:deep(.accordion-appear-from),
+:deep(.accordion-leave-to) {
+  opacity: 0;
+  transform: translateY(-18px);
+}
+</style>
