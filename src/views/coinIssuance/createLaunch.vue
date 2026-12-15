@@ -1,96 +1,60 @@
 <template>
   <div class="create-page">
-    <VNavBack
-      v-if="isMobile"
-      :title="_t18('coinIssuance_36')"
-    />
+    <VNavBack v-if="isMobile" :title="_t18('coinIssuance_36')" />
     <VMenu v-else />
-    
+
     <div class="create-container">
-      <div
-        v-if="!isMobile"
-        class="page-header"
-      >
-        <el-page-header
-          @back="router.back()"
-          :title="_t18('trade_34')"
-        ></el-page-header>
+      <div v-if="!isMobile" class="page-header">
+        <el-page-header @back="router.back()" :title="_t18('trade_34')" />
       </div>
 
-      <!-- Main Form Card -->
+      <div class="upload-hero">
+        <el-upload
+          class="upload-area"
+          action="https://file.btcfirwa.fun/upload"
+          :show-file-list="false"
+          :on-success="handleAvatarSuccess"
+          :before-upload="beforeAvatarUpload"
+          drag
+        >
+          <div class="upload-content">
+            <img v-if="imageUrl" :src="imageUrl" class="uploaded-image" />
+            <template v-else>
+              <div class="upload-circle">
+                <img src="@/assets/imgs/payfi/icon-upload.png" alt="" />
+              </div>
+              <div class="upload-text">{{ isZh ? '上传代币图标' : _t18('coinIssuance_27') }}</div>
+              <div class="upload-hint">支持 PNG、JPG、WebP，最大 5 MB</div>
+            </template>
+          </div>
+        </el-upload>
+      </div>
+
+      <h3 class="section-title">{{ isZh ? '基本信息' : _t18('coinIssuance_21') }}</h3>
+
       <div class="form-card">
-        <!-- Token Name -->
-        <div class="form-group">
-          <label class="field-label">{{ _t18('trade_1') }}</label>
-          <div class="input-box">
-            <el-input
-              v-model="DepositAddress.name"
-              :placeholder="_t18('coinIssuance_31')"
-            />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="field-label">{{ _t18('trade_1') }}</label>
+            <div class="input-box">
+              <el-input v-model="DepositAddress.name" :placeholder="_t18('coinIssuance_31')" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">{{ _t18('coinIssuance_24') }}</label>
+            <div class="input-box">
+              <el-input v-model="DepositAddress.symbol" :placeholder="_t18('coinIssuance_32')" />
+            </div>
           </div>
         </div>
 
-        <!-- Token Symbol -->
-        <div class="form-group">
-          <label class="field-label">{{ _t18('coinIssuance_24') }}</label>
-          <div class="input-box">
-            <el-input
-              v-model="DepositAddress.symbol"
-              :placeholder="_t18('coinIssuance_32')"
-            />
-          </div>
-        </div>
-
-        <!-- Total Supply -->
         <div class="form-group">
           <label class="field-label">{{ _t18('coinIssuance_25') }}</label>
           <div class="input-box">
-            <el-input
-              v-model="inputValue"
-              :placeholder="_t18('coinIssuance_26')"
-            />
+            <el-input v-model="inputValue" :placeholder="_t18('coinIssuance_26')" />
           </div>
         </div>
 
-        <!-- Token Icon Upload -->
-        <div class="form-group">
-          <label class="field-label">{{ _t18('coinIssuance_27') }}</label>
-          <div class="modern-upload">
-            <el-upload
-              class="upload-area"
-              action="https://file.btcfirwa.fun/upload"
-              :show-file-list="false"
-              :on-success="handleAvatarSuccess"
-              :before-upload="beforeAvatarUpload"
-              drag
-            >
-              <div class="upload-content">
-                <img
-                  v-if="imageUrl"
-                  :src="imageUrl"
-                  class="uploaded-image"
-                />
-                <template v-else>
-                  <div class="upload-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="17 8 12 3 7 8"></polyline>
-                      <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                  </div>
-                  <div class="upload-text">
-                    Drag image here or click here to select.
-                  </div>
-                  <div class="upload-hint">
-                    (png, webp, jpg, jpeg, .svg, .gif)
-                  </div>
-                </template>
-              </div>
-            </el-upload>
-          </div>
-        </div>
-
-        <!-- Token Description -->
         <div class="form-group">
           <label class="field-label">{{ _t18('coinIssuance_28') }}</label>
           <div class="textarea-box">
@@ -103,55 +67,46 @@
           </div>
         </div>
 
-        <!-- X(Twitter) -->
         <div class="form-group">
           <label class="field-label">X(Twitter)</label>
           <div class="input-box">
-            <el-input 
-              v-model="XTwitter" 
-              placeholder="Twitter" 
-            />
+            <el-input v-model="XTwitter" placeholder="Twitter" />
           </div>
         </div>
 
-        <!-- Website -->
         <div class="form-group">
           <label class="field-label">Website</label>
           <div class="input-box">
-            <el-input 
-              v-model="Website" 
-              placeholder="Website" 
-            />
+            <el-input v-model="Website" placeholder="Website" />
           </div>
         </div>
 
-        <!-- Telegram -->
         <div class="form-group">
           <label class="field-label">Telegram</label>
           <div class="input-box">
-            <el-input 
-              v-model="Telegram" 
-              placeholder="Telegram" 
-            />
+            <el-input v-model="Telegram" placeholder="Telegram" />
           </div>
         </div>
       </div>
 
-      <!-- Fee Info Card -->
-      <div class="info-card">
-        <div class="info-header">
-          {{ _t18('coinIssuance_37') }}
+      <div class="mechanism-card">
+        <div class="mechanism-card__head">
+          <span class="mechanism-card__badge">{{ _t18('coinIssuance_38') }}</span>
+          <h4>{{ _t18('coinIssuance_37') }}</h4>
+          <p>{{ _t18('coinIssuance_39') }}</p>
+          <img class="mechanism-card__art" src="@/assets/imgs/payfi/fair-launch.svg" alt="" />
         </div>
-        <div class="info-content">
-          <div class="info-text">{{ _t18('coinIssuance_38') }}</div>
-          <div class="info-text">{{ _t18('coinIssuance_39') }}</div>
+        <div class="mechanism-card__body">
+          <div class="mechanism-card__row">
+            <span>{{ _t18('coinIssuance_25') }}</span>
+            <strong>{{ inputValue || '21,000,000' }}</strong>
+          </div>
         </div>
       </div>
 
-      <!-- Deploy Button -->
-      <div class="deploy-btn" @click="deploy">
-        {{ _t18('coinIssuance_40') }}
-      </div>
+      <button type="button" class="deploy-btn" @click="deploy">
+        {{ isZh ? '下一步：确认发射' : _t18('coinIssuance_40') }}
+      </button>
     </div>
   </div>
 </template>
@@ -162,14 +117,13 @@ import VMenu from '@/components/VMenu/index.vue'
 import { useScreen } from '@/hooks/useScreen.js'
 import { useRouter } from 'vue-router'
 import useWeb3 from '@/hooks/useWeb3.js'
-const { BTCCharge, satoshiToBTC, btcToSatoshi, ModelContract } = useWeb3()
-import { Principal } from '@dfinity/principal'
+const { satoshiToBTC, ModelContract } = useWeb3()
 import { ElMessage } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { _t18 } from '@/utils/public.js'
 import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 
 const { isMobile } = useScreen()
 const router = useRouter()
@@ -186,12 +140,12 @@ const DepositAddress = ref({
   iconUrl: '',
   description: '',
 })
-//上传图片回显
-const handleAvatarSuccess = (response, uploadFile) => {
+
+const handleAvatarSuccess = (response) => {
   DepositAddress.value.iconUrl = response.url
   imageUrl.value = response.url
 }
-//上传图片
+
 const beforeAvatarUpload = (rawFile) => {
   if (rawFile.size / 1024 / 1024 > 2) {
     ElMessage.error('Avatar picture size can not exceed 2MB!')
@@ -202,29 +156,20 @@ const beforeAvatarUpload = (rawFile) => {
 
 const deploy = async () => {
   if (!DepositAddress.value.name) {
-    return ElMessage({
-      message: _t18('coinIssuance_31', { t }),
-      type: 'warning',
-    })
+    return ElMessage({ message: _t18('coinIssuance_31', { t }), type: 'warning' })
   }
   if (!DepositAddress.value.symbol) {
-    return ElMessage({
-      message: _t18('coinIssuance_32', { t }),
-      type: 'warning',
-    })
+    return ElMessage({ message: _t18('coinIssuance_32', { t }), type: 'warning' })
   }
   if (!DepositAddress.value.description) {
-    return ElMessage({
-      message: _t18('coinIssuance_34', { t }),
-      type: 'warning',
-    })
+    return ElMessage({ message: _t18('coinIssuance_34', { t }), type: 'warning' })
   }
   let textValue = `${DepositAddress.value.description}###${XTwitter.value}###${Website.value}###${Telegram.value}`
   let obj = {
     name: DepositAddress.value.name,
     symbol: DepositAddress.value.symbol,
     singleMintAmount: [],
-    iconUrl: [imageUrl.value], // 如果没有值，传递 null 或者省略该字段
+    iconUrl: [imageUrl.value],
     description: [textValue],
   }
   let ModelContractActor = await ModelContract()
@@ -233,23 +178,19 @@ const deploy = async () => {
     DepositAddress.value.cityFee = satoshiToBTC(Number(setcreateToken.ok.cityFee))
     DepositAddress.value.launchFee = satoshiToBTC(Number(setcreateToken.ok.launchFee))
     router.push({
-      path: '/deploy', // 路由地址
-      query: { item: JSON.stringify(DepositAddress.value), type: 2 }, // 查询参数
+      path: '/deploy',
+      query: { item: JSON.stringify(DepositAddress.value), type: 2 },
     })
   } else {
-    ElMessage({
-      message: setcreateToken.err,
-      type: 'warning',
-    })
+    ElMessage({ message: setcreateToken.err, type: 'warning' })
   }
 }
 </script>
 
 <style scoped lang="scss">
-// Page Container
 .create-page {
   min-height: 100vh;
-  background-color: #ffffff;
+  background: #fff;
   overflow-x: hidden;
   overflow-y: auto;
   padding-bottom: 30px;
@@ -260,267 +201,188 @@ const deploy = async () => {
   max-width: 800px;
   margin: 0 auto;
   padding: 23px;
-  padding-top: 95px; // 56px navbar + 20px spacing6px navbar + 20px spacing
+  padding-top: 95px;
 
   @media (min-width: 768px) {
     padding: 40px 24px;
-    padding-top: 104px; // 64px navbar + 40px spacing
+    padding-top: 104px;
   }
 }
 
-// Page Header
 .page-header {
   margin-bottom: 24px;
 }
 
-// Form Card
-.form-card {
-  background-color: #ffffff;
-  border-radius: 24px;
-  // padding: 24px;
-  // margin-bottom: 20px;
-
-  @media (min-width: 768px) {
-    padding: 32px;
-  }
-}
-
-// Form Group
-.form-group {
+.upload-hero {
+  border-radius: 18px;
+  background: #f4f7ff;
+  padding: 8px;
   margin-bottom: 20px;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-}
-
-// Field Label
-.field-label {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-  color: #78828A;
-  margin-bottom: 8px;
-}
-
-// Input Box
-.input-box {
-  border: 2px solid #0354EA;
-  border-radius: 24px;
-  padding: 10px 18px;
-  background-color: #ffffff;
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: #0248c7;
-  }
-
-  &:focus-within {
-    border-color: #0248c7;
-    box-shadow: 0 0 0 3px rgba(3, 84, 234, 0.1);
-  }
-
-  :deep(.el-input__wrapper) {
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-  }
-
-  :deep(.el-input__inner) {
-    font-size: 16px;
-    color: #111111;
-    padding: 0;
-    height: 32px;
-
-    &::placeholder {
-      color: #9CA3AF;
-    }
-  }
-}
-
-// Textarea Box
-.textarea-box {
-  border: 2px solid #0354EA;
-  border-radius: 24px;
-  padding: 14px 18px;
-  background-color: #ffffff;
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: #0248c7;
-  }
-
-  &:focus-within {
-    border-color: #0248c7;
-    box-shadow: 0 0 0 3px rgba(3, 84, 234, 0.1);
-  }
-
-  :deep(.el-textarea__inner) {
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-    font-size: 16px;
-    color: #111111;
-    resize: none;
-
-    &::placeholder {
-      color: #9CA3AF;
-    }
-  }
-}
-
-// Modern Upload Area
-.modern-upload {
-  width: 100%;
-  border: 2px solid #0354EA;
-  border-radius: 24px;
-  overflow: hidden;
-  background-color: #ffffff;
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: #0248c7;
-  }
-
-  :deep(.el-upload) {
-    width: 100%;
-    display: block;
-  }
-
-  :deep(.el-upload-dragger) {
-    width: 100%;
-    height: 200px;
-    border: none;
-    border-radius: 0;
-    background-color: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-
-    &:hover {
-      background-color: rgba(3, 84, 234, 0.02);
-    }
-  }
-}
-
-.upload-area {
-  width: 100%;
-  height: 100%;
 }
 
 .upload-content {
-  width: 100%;
-  height: 100%;
+  min-height: 150px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  cursor: pointer;
 }
 
-.upload-icon {
-  margin-bottom: 12px;
+.upload-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1.5px dashed #9db0ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+
+  img {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 .upload-text {
-  font-size: 16px;
-  color: #111111;
-  font-weight: 500;
-  margin-bottom: 8px;
-  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111;
 }
 
 .upload-hint {
-  font-size: 14px;
-  color: #9CA3AF;
-  text-align: center;
+  font-size: 12px;
+  color: #9ca3af;
 }
 
 .uploaded-image {
-  max-width: 100%;
-  max-height: 180px;
-  object-fit: contain;
-  border-radius: 12px;
+  max-width: 120px;
+  max-height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
-// Info Card
-.info-card {
-  background-color: #ffffff;
-  border-radius: 24px;
-  padding: 24px 0;
-  margin-bottom: 20px;
-
-  @media (min-width: 768px) {
-    padding: 32px;
-  }
+.section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
 }
 
-.info-header {
-  font-size: 18px;
-  font-weight: 600;
-  color: #111111;
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-group {
   margin-bottom: 16px;
 }
 
-.info-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  background: url('@/assets/imgs/card-bg3.png') center/cover no-repeat;
-  border-radius: 16px;
-  min-height: 80px;
-  justify-content: center;
-}
-
-.info-text {
-  font-size: 14px;
-  color: #000;
-  text-align: center;
-}
-
-// Deploy Button
-.deploy-btn {
-  width: 100%;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(90deg, #7D41FF 0%, #C77DFF 100%);
-  border-radius: 24px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 16px rgba(125, 65, 255, 0.25);
-  font-size: 16px;
+.field-label {
+  display: block;
+  font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
+  color: #8e8e93;
+  margin-bottom: 8px;
+}
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(125, 65, 255, 0.35);
-    background: linear-gradient(90deg, #8B5CF6 0%, #D891FF 100%);
-  }
+.input-box,
+.textarea-box {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #f4f6fb;
+}
 
-  &:active {
-    transform: translateY(0);
-  }
+.mechanism-card {
+  margin: 8px 0 20px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #e8edf8;
+}
 
-  @media (min-width: 768px) {
-    height: 56px;
+.mechanism-card__head {
+  position: relative;
+  padding: 18px 16px 20px;
+  background: linear-gradient(135deg, #4f7cff 0%, #3659df 100%);
+  color: #fff;
+  overflow: hidden;
+
+  h4 {
+    margin: 10px 0 6px;
     font-size: 18px;
   }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    opacity: 0.9;
+    max-width: 70%;
+    line-height: 1.5;
+  }
 }
 
-// Element Plus Overrides
-:deep(.el-page-header) {
-  .el-page-header__back {
-    color: #111111;
+.mechanism-card__badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mechanism-card__art {
+  position: absolute;
+  right: -20px;
+  bottom: -10px;
+  width: 55%;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.mechanism-card__body {
+  background: #fff;
+  padding: 14px 16px;
+}
+
+.mechanism-card__row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #8e8e93;
+
+  strong {
+    color: #111;
   }
-  
-  .el-page-header__title {
-    color: #6B7280;
-  }
+}
+
+.deploy-btn {
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: #3b5ded;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:deep(.el-input__wrapper),
+:deep(.el-textarea__inner) {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+:deep(.el-upload),
+:deep(.el-upload-dragger) {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
 }
 </style>

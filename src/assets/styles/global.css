@@ -69,7 +69,9 @@ img {
 #app {
   width: 100%;
   height: 100%;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   /* background: #08090A; */
   color: #FFFFFF;
 }
@@ -225,4 +227,26 @@ img {
 .van-toast,
 .van-notify {
   z-index: 10000 !important;
+}
+
+/* PC 端底部弹层统一居中，避免贴左下角 */
+@media (min-width: 993px) {
+  .van-popup--bottom {
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: 50% !important;
+    width: min(480px, 92vw) !important;
+    max-width: 92vw !important;
+    max-height: 90vh !important;
+    transform: translate(-50%, -50%) !important;
+    border-radius: 20px !important;
+    overflow: auto;
+  }
+
+  .van-popup--center {
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+  }
 }

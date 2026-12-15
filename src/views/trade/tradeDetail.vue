@@ -1,153 +1,102 @@
-<template>
+﻿<template>
   <div class="trade-detail-page loading-overlay-wrapper">
-    <!-- <LoadingOverlay
-      :visible="loading"
-      :label="_t18('trade_49')"
-      :caption="_t18('trade_69')"
-    /> -->
     <NavBarBack
       v-if="isMobile"
       :tokenName="gettokenInfo.tokenInfo.name"
-      @share-click="shareDialogRef.open()"
+      @shareClick="shareDialogRef.open()"
       @starClick="toggleFavorite"
     />
     <VMenu v-else />
-    <div class="detail-container">
-      <div
-        v-if="!isMobile"
-        class="flex items-center mb-5"
-      >
-        <el-page-header
-          @back="router.back()"
-          :title="_t18('trade_34')"
-        >
+
+    <div class="detail-wrap">
+      <div v-if="!isMobile" class="pc-head">
+        <el-page-header @back="router.back()" :title="_t18('trade_34')">
           <template #content>
             <div class="flex items-center gap-x-4">
               <el-icon
-                :color="FavoritedToken ? 'gold' : '#fff'"
+                :color="FavoritedToken ? '#3B5DED' : '#8E8E93'"
                 class="cursor-pointer"
                 @click="toggleFavorite"
               >
                 <Star />
               </el-icon>
+              <el-icon class="cursor-pointer" color="#111" @click="shareDialogRef.open()">
+                <Share />
+              </el-icon>
             </div>
           </template>
         </el-page-header>
       </div>
-      <div
-        v-if="tabActive === '1'"
-        class="content-section"
-      >
-        <!-- Portfolio Value Card -->
-        <div class="portfolio-value-card ">
-          <div class="portfolio-label">{{ _t18('trade_21') }}</div>
-          <div class="portfolio-amount">
-            {{ isMarketKlineToken(gettokenInfo.tokenInfo.name) && marketPriceChange.currentPrice ? parseFloat(marketPriceChange.currentPrice).toFixed(4) : gettokenInfo.price.toFixed(4) }} SATS
-            <!-- BK2/BK2 使用市场 API 的涨跌幅 -->
-            <template v-if="isMarketKlineToken(gettokenInfo.tokenInfo.name)">
-              <span
-                v-if="marketPriceChange.changePercent && parseFloat(marketPriceChange.changePercent) >= 0"
-                class="c-[#16CE7B] ml-2 text-14px"
-              >
-                +{{ parseFloat(marketPriceChange.changePercent).toFixed(2) }}%
-              </span>
-              <span
-                v-else-if="marketPriceChange.changePercent && parseFloat(marketPriceChange.changePercent) < 0"
-                class="c-[#C3193C] ml-2 text-14px"
-              >
-                {{ parseFloat(marketPriceChange.changePercent).toFixed(2) }}%
-              </span>
-              <span v-else class="c-[#999] ml-2 text-14px">--</span>
-            </template>
-            <!-- 其他代币使用合约返回的 price24h -->
-            <template v-else>
-              <span
-                v-if="gettokenInfo.price24h >= 0"
-                class="c-[#16CE7B] ml-2 text-14px"
-              >
-                +{{ gettokenInfo.price24h }}%
-              </span>
-              <span
-                v-else
-                class="c-[#C3193C] ml-2 text-14px"
-              >
-                {{ gettokenInfo.price24h }}%
-              </span>
-            </template>
+
+      <!-- 头部资产信息 -->
+      <div class="token-head">
+        <div class="token-head__row">
+          <div class="token-head__id">
+            <img
+              v-if="gettokenInfo.tokenInfo.iconUrl && gettokenInfo.tokenInfo.iconUrl[0]"
+              :src="gettokenInfo.tokenInfo.iconUrl[0]"
+              alt=""
+            />
+            <div v-else class="token-head__ph">
+              {{ transformFirstChar(gettokenInfo.tokenInfo.name) }}
+            </div>
+            <div>
+              <strong>{{ gettokenInfo.tokenInfo.name }}</strong>
+              <em>· Bitcoin {{ isZh ? '生态' : 'Network' }}</em>
+            </div>
+          </div>
+          <div class="token-head__hl">
+            <p>
+              <span>24H {{ isZh ? '最高' : 'High' }}</span>
+              <b>{{ displayHigh }}</b>
+            </p>
+            <p>
+              <span>24H {{ isZh ? '最低' : 'Low' }}</span>
+              <b>{{ displayLow }}</b>
+            </p>
           </div>
         </div>
 
-        <!-- K-Line Chart with Controls -->
-        <div class="chart-wrapper">
-          <!-- Chart Header with Price -->
-          <div class="flex items-center justify-between">
-            <div class="chart-price-info">
-              <div class="chart-token-icon">
-                <img
-                  v-if="gettokenInfo.tokenInfo.iconUrl && gettokenInfo.tokenInfo.iconUrl[0]"
-                  :src="gettokenInfo.tokenInfo.iconUrl[0]"
-                  alt=""
-                  class="chart-icon-img"
-                />
-                <div
-                  v-else
-                  class="chart-icon-placeholder"
-                >
-                  {{ transformFirstChar(gettokenInfo.tokenInfo.name) }}
-                </div>
-              </div>
-              <div class="chart-price-text">
-                <div class="chart-price-value">
-                  {{ isMarketKlineToken(gettokenInfo.tokenInfo.name) && marketPriceChange.currentPrice ? parseFloat(marketPriceChange.currentPrice).toFixed(4) : gettokenInfo.price.toFixed(4) }} SATS
-                </div>
-                <div class="chart-token-name">
-                  ≈ {{ (satoshiToBTC(isMarketKlineToken(gettokenInfo.tokenInfo.name) && marketPriceChange.currentPrice ? parseFloat(marketPriceChange.currentPrice) : gettokenInfo.price) * btcPrice).toFixed(8) }} USDT
-                </div>
-              </div>
-            </div>
-
-            <!-- Chart Type Toggle (Top Right) -->
-            <div class="chart-type-toggle">
-              <button
-                :class="['toggle-btn', { active: chartType === 'candle' }]"
-                @click="chartType = 'candle'"
-              >
-                <img
-                  src="@/assets/imgs/Candlecon.png"
-                  :alt="_t18('trade_candle')"
-                />
-              </button>
-              <button
-                :class="['toggle-btn', { active: chartType === 'line' }]"
-                @click="chartType = 'line'"
-              >
-                <img
-                  src="@/assets/imgs/DiagramIcon.png"
-                  :alt="_t18('trade_line')"
-                />
-              </button>
-            </div>
+        <div class="token-head__price">
+          <h2>{{ displayPrice }} SATS</h2>
+          <div class="token-head__change">
+            <span class="chg" :class="priceChangeClass">{{ displayChange }}</span>
+            <em>24H</em>
           </div>
+          <p class="token-head__usd">
+            ≈ {{ displayUsd }} USDT
+          </p>
+        </div>
 
-          <!-- Chart Container -->
-          <div class="chart-main">
-            <!-- K线图 (蜡烛图) -->
-            <KLineChart
-              v-if="chartType === 'candle'"
-              :resolution-minutes="Number(selectedRange)"
-              :token-name="gettokenInfo.tokenInfo.name"
-              :key="`candle-${selectedRange}-${myObject}`"
-            />
-            <!-- 折线图 -->
-            <LineChart
-              v-else-if="chartType === 'line'"
-              :resolution-minutes="Number(selectedRange)"
-              :token-name="gettokenInfo.tokenInfo.name"
-              :key="`line-${selectedRange}-${myObject}`"
-            />
+        <div class="token-stats">
+          <div>
+            <em>{{ _t18('trade_3') }}</em>
+            <strong>{{ FROMATNUMBER(satoshiToBTC(Number(gettokenInfo.marketcap), 2)) }} BTC</strong>
           </div>
+          <div>
+            <em>24H {{ _t18('trade_23') }}</em>
+            <strong>{{ satoshiToBTC(Number(gettokenInfo.tradingVolume)) }} BTC</strong>
+          </div>
+          <div>
+            <em>{{ _t18('trade_24') }}</em>
+            <strong>{{ gettokenInfo.holderCount }}</strong>
+          </div>
+        </div>
+      </div>
 
-          <!-- Time Range Selector -->
+      <!-- 价格 / 详情 -->
+      <div class="main-tabs">
+        <button type="button" :class="{ active: tabActive === '1' }" @click="tabActive = '1'">
+          {{ _t18('trade_21') }}
+        </button>
+        <button type="button" :class="{ active: tabActive === '2' }" @click="tabActive = '2'">
+          {{ _t18('trade_22') }}
+        </button>
+      </div>
+
+      <!-- 价格：图表 + 成交 -->
+      <div v-if="tabActive === '1'" class="panel">
+        <div class="chart-tools">
           <div class="time-range-selector">
             <button
               v-for="range in timeRanges"
@@ -158,27 +107,96 @@
               {{ range.label }}
             </button>
           </div>
+          <div class="chart-type-toggle">
+            <button
+              :class="['toggle-btn', { active: chartType === 'candle' }]"
+              @click="chartType = 'candle'"
+            >
+              <img src="@/assets/imgs/Candlecon.png" :alt="_t18('trade_candle')" />
+            </button>
+            <button
+              :class="['toggle-btn', { active: chartType === 'line' }]"
+              @click="chartType = 'line'"
+            >
+              <img src="@/assets/imgs/DiagramIcon.png" :alt="_t18('trade_line')" />
+            </button>
+          </div>
         </div>
 
-        <!-- Liquidity Button -->
-        <div
-          class="liquidity-btn"
-          @click="swapDialogRefopen"
-        >
-          <span>{{ _t18('header_1') }}</span>
+        <div class="chart-main">
+          <KLineChart
+            v-if="chartType === 'candle'"
+            :resolution-minutes="Number(selectedRange)"
+            :token-name="gettokenInfo.tokenInfo.name"
+            :key="`candle-${selectedRange}-${myObject}`"
+          />
+          <LineChart
+            v-else
+            :resolution-minutes="Number(selectedRange)"
+            :token-name="gettokenInfo.tokenInfo.name"
+            :key="`line-${selectedRange}-${myObject}`"
+          />
         </div>
 
-        <!-- Key Statistics -->
+        <div class="history-tabs">
+          <button
+            v-for="item in historyTabs"
+            :key="item.value"
+            :class="['history-tab', { active: activeHistoryTab === item.value }]"
+            @click="activeHistoryTab = item.value"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+
+        <div class="history-section">
+          <div class="history-table" ref="historyTableRef" @scroll="handleHistoryScroll">
+            <div :class="['history-header', { 'history-grid-four': activeHistoryTab === 'liquidity' }]">
+              <span class="history-col">{{ _t18('trade_28') }}</span>
+              <span class="history-col">{{ _t18('trade_29') }}</span>
+              <span v-if="activeHistoryTab !== 'liquidity'" class="history-col">{{ _t18('trade_21') }}</span>
+              <span class="history-col">{{ _t18('trade_30') }}</span>
+              <span class="history-col">{{ _t18('trade_2') }}</span>
+            </div>
+            <div
+              v-for="(v, index) in HistoryList"
+              :key="`${v.timestamp}-${index}`"
+              :class="['history-row', { 'history-grid-four': activeHistoryTab === 'liquidity' }]"
+            >
+              <span class="history-col" :class="getHistoryTypeClass(v)">{{ getHistoryTypeLabel(v) }}</span>
+              <span :class="getHistoryTypeClass(v)" class="history-col">{{ getHistoryAmount(v) }}</span>
+              <span
+                v-if="activeHistoryTab !== 'liquidity'"
+                :class="getHistoryTypeClass(v)"
+                class="history-col"
+              >{{ getHistoryPrice(v) }}</span>
+              <span :class="getHistoryTypeClass(v)" class="history-col">
+                {{ formatStringWithPlaceholder(v.trader.toString(), 3, 3) }}
+              </span>
+              <span :class="getHistoryTypeClass(v)" class="history-col">
+                {{ getTempHourMinuteSechond(Number(v.timestamp) / 1000000) }}
+              </span>
+            </div>
+            <div v-if="historyLoading" class="history-loading">
+              <span>{{ _t18('trade_loading') }}</span>
+            </div>
+            <div v-else-if="!historyHasMore && HistoryList.length > 0" class="history-no-more">
+              <span>{{ _t18('trade_no_more') }}</span>
+            </div>
+            <div v-else-if="!HistoryList.length && !historyLoading" class="history-empty">
+              <img src="@/assets/imgs/payfi/empty-record.png" alt="" />
+              <p>{{ _t18('trade_no_more') }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 详情：关键统计 + 简介 + 统计子页签 -->
+      <div v-else class="panel">
         <div class="statistics-section">
           <div class="section-header">
             <h3 class="section-title">{{ _t18('trade_46') }}</h3>
-            <span
-              class="view-all"
-              @click="tabActive = '2'"
-              >{{ _t18('trade_47') }}</span
-            >
           </div>
-
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-label">{{ _t18('trade_3') }}</div>
@@ -198,7 +216,7 @@
             </div>
             <div class="stat-card">
               <div class="stat-label">{{ _t18('trade_4') }}</div>
-              <div class="stat-value">{{ Number(gettokenInfo.buyTxCount) + Number(gettokenInfo.sellTxCount) }}</div>
+              <div class="stat-value">{{ Number(gettokenInfo.buyTxCount || 0) + Number(gettokenInfo.sellTxCount || 0) }}</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">{{ _t18('trade_26') }}</div>
@@ -207,7 +225,25 @@
           </div>
         </div>
 
-        <!-- Token Detail Tabs 数据需接口返回-->
+        <div class="intro-card">
+          <h3>{{ isZh ? '项目简介' : _t18('trade_22') }}</h3>
+          <p>{{ describe || gettokenInfo.tokenInfo.description }}</p>
+          <div class="intro-list">
+            <div>
+              <em>{{ isZh ? '所属网络' : 'Network' }}</em>
+              <strong>Bitcoin {{ isZh ? '生态' : 'Network' }}</strong>
+            </div>
+            <div>
+              <em>{{ isZh ? '合约地址' : 'Contract' }}</em>
+              <strong @click="copyContract">{{ formatStringWithPlaceholder(myObject, 4, 4) }}</strong>
+            </div>
+            <div>
+              <em>{{ _t18('trade_26') }}</em>
+              <strong>{{ getTempYearMonthDay(Number(gettokenInfo.tokenInfo.created_time) / 1000000) }}</strong>
+            </div>
+          </div>
+        </div>
+
         <div class="token-detail-nav">
           <div class="token-detail-tabs">
             <button
@@ -230,37 +266,29 @@
             </button>
           </div>
           <div class="token-detail-card">
-            <!-- Liquidity -->
-            <div
-              v-if="detailTabActive === 'liquidity'"
-              class="token-detail-list"
-            >
+            <div v-if="detailTabActive === 'liquidity'" class="token-detail-list">
               <div class="token-detail-row">
                 <span class="token-detail-label">{{ _t18('trade_57') }}</span>
                 <span class="token-detail-value">{{ AmmPoolInfo.btcReserve }} SATS</span>
               </div>
               <div class="token-detail-row">
                 <span class="token-detail-label">{{ _t18('trade_58') }}</span>
-                <span class="token-detail-value">{{ FROMATNUMBER(satoshiToBTC(Number(AmmPoolInfo.tokenReserve))) }} </span>
+                <span class="token-detail-value">{{ FROMATNUMBER(satoshiToBTC(Number(AmmPoolInfo.tokenReserve))) }}</span>
               </div>
               <div class="token-detail-row">
                 <span class="token-detail-label">{{ _t18('trade_59') }}</span>
-                <span class="token-detail-value token-detail-value--green">{{liquidityInfo.addBtcAmount}} BTC</span>
+                <span class="token-detail-value token-detail-value--green">{{ liquidityInfo.addBtcAmount }} BTC</span>
               </div>
               <div class="token-detail-row">
                 <span class="token-detail-label">{{ _t18('trade_60') }}</span>
-                <span class="token-detail-value token-detail-value--red">{{liquidityInfo.removeBtcAmount}} BTC</span>
+                <span class="token-detail-value token-detail-value--red">{{ liquidityInfo.removeBtcAmount }} BTC</span>
               </div>
               <div class="token-detail-row">
                 <span class="token-detail-label">{{ _t18('trade_61') }}</span>
                 <span class="token-detail-value">{{ _t18('common_yes') }}</span>
               </div>
             </div>
-            <!-- Trading -->
-            <div
-              v-else-if="detailTabActive === 'trading'"
-              class="token-detail-list"
-            >
+            <div v-else-if="detailTabActive === 'trading'" class="token-detail-list">
               <div class="token-detail-row">
                 <span class="token-detail-label">{{ _t18('trade_62') }}</span>
                 <span class="token-detail-value">
@@ -280,11 +308,7 @@
                 </span>
               </div>
             </div>
-            <!-- Token Info -->
-            <div
-              v-else-if="detailTabActive === 'tokenInfo'"
-              class="token-detail-list"
-            >
+            <div v-else class="token-detail-list">
               <div class="token-detail-row">
                 <span class="token-detail-label">{{ _t18('trade_66') }}</span>
                 <span class="token-detail-value">{{ FROMATNUMBER(Number(gettokenInfo.supply)) }}</span>
@@ -293,89 +317,28 @@
                 <span class="token-detail-label">{{ _t18('trade_67') }}</span>
                 <span class="token-detail-value">{{ getTempYearMonthDay(Number(gettokenInfo.tokenInfo.created_time) / 1000000) }}</span>
               </div>
-              <!-- <div class="token-detail-row">
-                <span class="token-detail-label">{{ _t18('trade_68') }}</span>
-                <span class="token-detail-value">48/27</span>
-              </div> -->
             </div>
           </div>
         </div>
 
-        <!-- Details Section -->
-        <div class="details-section">
-          <h3 class="section-title">{{ _t18('trade_22') }}</h3>
-          <div class="details-content">
-            {{ describe || gettokenInfo.tokenInfo.description }}
-          </div>
-        </div>
-      </div>
-      <div
-        v-if="tabActive === '2'"
-        class="content-section"
-      >
-        <!-- Trade History -->
-        <!-- <h3 class="section-title mb-4" style="margin-left: 8px;">{{ _t18('trade_27') }}</h3> -->
-        <div class="history-tabs">
-          <button
-            v-for="item in historyTabs"
-            :key="item.value"
-            :class="['history-tab', { active: activeHistoryTab === item.value }]"
-            @click="activeHistoryTab = item.value"
-          >
-            {{ item.label }}
-          </button>
-        </div>
-        <div class="history-section">
-          <div
-            class="history-table"
-            ref="historyTableRef"
-            @scroll="handleHistoryScroll"
-          >
-            <div :class="['history-header', { 'history-grid-four': activeHistoryTab === 'liquidity' }]">
-              <span class="history-col">{{ _t18('trade_28') }}</span>
-              <span class="history-col">{{ _t18('trade_29') }}</span>
-              <span v-if="activeHistoryTab !== 'liquidity'" class="history-col">{{ _t18('trade_21') }}</span>
-              <span class="history-col">{{ _t18('trade_30') }}</span>
-              <span class="history-col">{{ _t18('trade_2') }}</span>
-            </div>
-            <div
-              v-for="(v, index) in HistoryList"
-              :key="`${v.timestamp}-${index}`"
-              :class="['history-row', { 'history-grid-four': activeHistoryTab === 'liquidity' }]"
-            >
-              <span
-                class="history-col"
-                :class="getHistoryTypeClass(v)"
-              >
-                {{ getHistoryTypeLabel(v) }}
-              </span>
-              <span :class="getHistoryTypeClass(v)" class="history-col">{{ getHistoryAmount(v) }}</span>
-              <span v-if="activeHistoryTab !== 'liquidity'" :class="getHistoryTypeClass(v)" class="history-col">{{ getHistoryPrice(v) }}</span>
-              <span :class="getHistoryTypeClass(v)" class="history-col">{{ formatStringWithPlaceholder(v.trader.toString(), 3, 3) }}</span>
-              <span :class="getHistoryTypeClass(v)" class="history-col">{{ getTempHourMinuteSechond(Number(v.timestamp) / 1000000) }}</span>
-            </div>
-            <!-- 加载提示 -->
-            <div
-              v-if="historyLoading"
-              class="history-loading"
-            >
-              <span>{{ _t18('trade_loading') }}</span>
-            </div>
-            <div
-              v-else-if="!historyHasMore && HistoryList.length > 0"
-              class="history-no-more"
-            >
-              <span>{{ _t18('trade_no_more') }}</span>
-            </div>
-          </div>
+        <div class="risk-tip">
+          <van-icon name="info-o" />
+          <span>{{ isZh ? '数字资产价格波动较大，请充分了解风险后参与。' : 'Digital asset prices are volatile. Please understand the risks before participating.' }}</span>
         </div>
       </div>
     </div>
+
+    <div class="bottom-bar">
+      <button type="button" class="bottom-bar__ghost" @click="goFluidity">
+        {{ isZh ? '流动性管理' : _t18('header_5') }}
+      </button>
+      <button type="button" class="bottom-bar__primary" @click="swapDialogRefopen">
+        {{ isZh ? '立即交易' : _t18('header_1') }}
+      </button>
+    </div>
+
     <ShareDialog ref="shareDialogRef" />
-    <SwapDialog
-      ref="swapDialogRef"
-      @setTrade="setTradeF"
-    />
+    <SwapDialog ref="swapDialogRef" @setTrade="setTradeF" />
   </div>
 </template>
 
@@ -383,7 +346,7 @@
 import NavBarBack from './components/NavBarBack.vue'
 import VMenu from '@/components/VMenu/index.vue'
 import { useScreen } from '@/hooks/useScreen'
-import { ref, onMounted, onUnmounted, provide, nextTick, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, provide, nextTick, watch } from 'vue'
 import { Share, Star } from '@element-plus/icons-vue'
 import { useRouter, useRoute } from 'vue-router'
 import ShareDialog from './components/ShareDialog.vue'
@@ -402,6 +365,7 @@ import { getData } from '@/utils/request.js'
 import { useI18n } from 'vue-i18n'
 import LoadingOverlay from '@/components/LoadingOverlay/index.vue'
 const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 const btcPrice = ref(null)
 const FROMATNUMBER = formatNumber
 
@@ -481,6 +445,79 @@ const marketStats24h = ref({
   openingPrice: null,
 })
 
+const liquidityInfo = ref({
+  addBtcAmount: 0,
+  removeBtcAmount: 0,
+  highestPrice: 0,
+  lowestPrice: 0,
+  openingPrice: 0,
+})
+
+const displayPrice = computed(() => {
+  if (isMarketKlineToken(gettokenInfo.value.tokenInfo.name) && marketPriceChange.value.currentPrice) {
+    return parseFloat(marketPriceChange.value.currentPrice).toFixed(4)
+  }
+  return Number(gettokenInfo.value.price || 0).toFixed(4)
+})
+
+const displayUsd = computed(() => {
+  const sats = Number(
+    isMarketKlineToken(gettokenInfo.value.tokenInfo.name) && marketPriceChange.value.currentPrice
+      ? marketPriceChange.value.currentPrice
+      : gettokenInfo.value.price || 0
+  )
+  return (satoshiToBTC(sats) * Number(btcPrice.value || 0)).toFixed(8)
+})
+
+const displayChange = computed(() => {
+  if (isMarketKlineToken(gettokenInfo.value.tokenInfo.name)) {
+    const pct = parseFloat(marketPriceChange.value.changePercent || '')
+    if (!Number.isFinite(pct)) return '--'
+    return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`
+  }
+  const pct = Number(gettokenInfo.value.price24h)
+  if (!Number.isFinite(pct)) return '--'
+  return `${pct >= 0 ? '+' : ''}${pct}%`
+})
+
+const priceChangeClass = computed(() => {
+  if (isMarketKlineToken(gettokenInfo.value.tokenInfo.name)) {
+    const pct = parseFloat(marketPriceChange.value.changePercent || '')
+    if (!Number.isFinite(pct)) return ''
+    return pct >= 0 ? 'up' : 'down'
+  }
+  return Number(gettokenInfo.value.price24h) >= 0 ? 'up' : 'down'
+})
+
+const displayHigh = computed(() => {
+  const val =
+    isMarketKlineToken(gettokenInfo.value.tokenInfo.name) && marketStats24h.value.highestPrice !== null
+      ? marketStats24h.value.highestPrice
+      : liquidityInfo.value.highestPrice
+  return FROMATNUMBER(val)
+})
+
+const displayLow = computed(() => {
+  const val =
+    isMarketKlineToken(gettokenInfo.value.tokenInfo.name) && marketStats24h.value.lowestPrice !== null
+      ? marketStats24h.value.lowestPrice
+      : liquidityInfo.value.lowestPrice
+  return FROMATNUMBER(val)
+})
+
+const goFluidity = () => {
+  router.push({ path: '/fluidity' })
+}
+
+const copyContract = async () => {
+  try {
+    await navigator.clipboard.writeText(String(myObject || ''))
+    ElMessage.success(_t18('shineUpon_3', { t }))
+  } catch (e) {
+    ElMessage.warning(_t18('shineUpon_4', { t }))
+  }
+}
+
 // 获取市场代币价格变动
 const fetchMarketPriceChange = async (tokenName) => {
   if (!isMarketKlineToken(tokenName)) return
@@ -542,13 +579,6 @@ const transformFirstChar = (input) => {
     return firstChar // 如果第一个字符不是小写字母，保持原样
   }
 }
-const liquidityInfo = ref({
-  addBtcAmount: 0,
-  removeBtcAmount: 0,
-  highestPrice: 0,
-  lowestPrice: 0,
-  openingPrice: 0,
-})
 const AmmPoolInfo = ref({})
 //获取代币流动性池信息 getLiquidityPoolsInfo
 const getLiquidityPoolsInfo = async () => {
@@ -853,7 +883,7 @@ const handleHistoryScroll = (e) => {
 
 // 处理页面滚动事件（窗口滚动）
 const handleWindowScroll = () => {
-  if (tabActive.value !== '2' || !historyHasMore.value || historyLoading.value) return
+  if (tabActive.value !== '1' || !historyHasMore.value || historyLoading.value) return
 
   // 获取历史记录容器
   const historySection = document.querySelector('.history-section')
@@ -885,8 +915,7 @@ onUnmounted(() => {
 
 // 监听 tab 切换，重置分页
 watch(tabActive, async (newVal) => {
-  if (newVal === '2') {
-    // 切换到历史记录 tab 时，如果列表为空则加载
+  if (newVal === '1') {
     if (HistoryList.value.length === 0) {
       await resetHistoryPagination()
     } else {
@@ -896,199 +925,324 @@ watch(tabActive, async (newVal) => {
 })
 
 watch(activeHistoryTab, () => {
-  if (tabActive.value === '2') {
+  if (tabActive.value === '1') {
     resetHistoryPagination()
   }
 })
 </script>
 
 <style scoped lang="scss">
-// Page Container
 .trade-detail-page {
   min-height: 100vh;
-  background-color: #ffffff;
-  overflow-x: hidden;
-  overflow-y: auto;
-  // padding-bottom: 80px;
+  background: #fff;
+  color: #111;
+  padding-bottom: 96px;
 }
 
-.detail-container {
-  width: 100%;
-  max-width: 900px;
+.detail-wrap {
+  max-width: 720px;
   margin: 0 auto;
-  padding: 20px 16px;
-  // padding-top: 76px; // 56px navbar + 20px spacing
+  padding: 64px 16px 24px;
+}
 
-  @media (min-width: 768px) {
-    padding: 40px 24px;
-    padding-top: 104px; // 64px navbar + 40px spacing
+.pc-head {
+  margin-bottom: 16px;
+}
+
+.token-head {
+  margin-bottom: 8px;
+}
+
+.token-head__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.token-head__id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  img,
+  .token-head__ph {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+
+  .token-head__ph {
+    background: #3b5ded;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 12px;
+    color: #8e8e93;
   }
 }
 
-// Content Section
-.content-section {
-  margin-top: 0;
-  height: calc(100vh - 215px);
+.token-head__hl {
+  text-align: right;
 
-  @media (min-width: 768px) {
-    margin-top: 20px;
+  p {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: #8e8e93;
+  }
+
+  b {
+    margin-left: 6px;
+    color: #111;
+    font-weight: 600;
   }
 }
 
-// Portfolio Value Card (Top Card)
-.portfolio-value-card {
-  padding: 50px 0 24px 0;
+.token-head__price {
+  margin-top: 14px;
 
-  @media (min-width: 768px) {
-    padding: 28px 0;
+  h2 {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
 }
 
-.portfolio-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #6b7280;
+.token-head__change {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .chg {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f2f3f5;
+    color: #555;
+  }
+
+  .chg.up {
+    background: #e8f8ee;
+    color: #1f9d55;
+  }
+
+  .chg.down {
+    background: #fdecec;
+    color: #e44949;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 12px;
+    color: #8e8e93;
+  }
+}
+
+.token-head__usd {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #8e8e93;
+}
+
+.token-stats {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid #f0f1f4;
+  border-bottom: 1px solid #f0f1f4;
+
+  > div {
+    text-align: center;
+    padding: 0 6px;
+
+    &:not(:last-child) {
+      border-right: 1px solid #f0f1f4;
+    }
+  }
+
+  em {
+    display: block;
+    font-style: normal;
+    font-size: 11px;
+    color: #8e8e93;
+    margin-bottom: 4px;
+  }
+
+  strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    word-break: break-all;
+  }
+}
+
+.statistics-section {
+  margin-bottom: 16px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 12px;
 }
 
-.portfolio-amount {
-  font-size: 32px;
-  font-weight: 700;
-  color: #1f2937;
-  line-height: 1.1;
-  letter-spacing: -0.8px;
-  margin-bottom: 8px;
-
-  @media (min-width: 768px) {
-    font-size: 42px;
-  }
-}
-
-.portfolio-change {
-  font-size: 12px;
-  font-weight: 600;
-
-  .change-positive {
-    color: #22c55e;
-  }
-
-  .change-negative {
-    color: #ef4444;
-  }
-}
-
-// Chart Wrapper (New Design)
-.chart-wrapper {
-  position: relative;
-  padding: 18px;
-  background:
-    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 24px;
-  box-shadow:
-    0 10px 30px rgba(15, 23, 42, 0.06),
-    0 2px 10px rgba(15, 23, 42, 0.03);
-  margin-bottom: 24px;
-}
-
-// Chart Price Info (Top Left)
-.chart-price-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.chart-token-icon {
-  flex-shrink: 0;
-}
-
-.chart-icon-img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.chart-icon-placeholder {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ffa941 0%, #ff8c00 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.chart-price-text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.chart-price-value {
+.section-title {
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #1f2937;
-  line-height: 1.1;
-  letter-spacing: -0.5px;
+  color: #111;
+}
 
-  @media (min-width: 768px) {
-    font-size: 32px;
+.view-all {
+  font-size: 13px;
+  color: #3b5ded;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stat-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f7f8fa;
+  border: 1px solid #eceef2;
+  min-height: 68px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #8e8e93;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111;
+  word-break: break-word;
+}
+
+.main-tabs {
+  display: flex;
+  gap: 0;
+  margin-top: 8px;
+  border-bottom: 1px solid #eceef2;
+
+  button {
+    border: none;
+    background: transparent;
+    padding: 14px 16px;
+    font-size: 15px;
+    color: #8e8e93;
+    cursor: pointer;
+    position: relative;
+  }
+
+  button.active {
+    color: #111;
+    font-weight: 700;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: #111;
+    }
   }
 }
 
-.chart-token-name {
-  font-size: 14px;
-  color: #6b7280;
-  font-weight: 400;
+.panel {
+  padding-top: 14px;
 }
 
-// Chart Type Toggle (Top Right)
+.chart-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.time-range-selector {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.range-btn {
+  border: none;
+  background: transparent;
+  color: #98a2b3;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &.active {
+    background: #f2f4f7;
+    color: #101828;
+  }
+}
+
 .chart-type-toggle {
   display: flex;
   gap: 6px;
-  z-index: 10;
-  padding: 4px;
-  background: rgba(248, 250, 252, 0.88);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  border-radius: 14px;
-  backdrop-filter: blur(10px);
 }
 
 .toggle-btn {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e5e7eb;
   border-radius: 10px;
-  background-color: transparent;
-  border: 1px solid transparent;
-  display: flex;
+  background: #fff;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
   padding: 0;
-  overflow: hidden;
 
   img {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-  }
-
-  &:hover {
-    background-color: #ffffff;
-    border-color: rgba(167, 139, 250, 0.3);
-    box-shadow: 0 6px 16px rgba(139, 92, 246, 0.12);
+    width: 16px;
+    height: 16px;
   }
 
   &.active {
-    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-    border-color: transparent;
-    box-shadow: 0 10px 22px rgba(124, 58, 237, 0.28);
+    background: #3b5ded;
+    border-color: #3b5ded;
 
     img {
       filter: brightness(0) invert(1);
@@ -1096,350 +1250,63 @@ watch(activeHistoryTab, () => {
   }
 }
 
-// Chart Main Container
 .chart-main {
-  height: 420px;
-  margin: 18px 0 12px;
-  padding: 0;
-  border-radius: 22px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.98) 100%);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  height: 320px;
+  border-radius: 0;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.75);  
-    border-radius: 18px;
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
-
-  @media (min-width: 768px) {
-    height: 460px;
-  }
-}
-
-// Time Range Selector (Bottom)
-.time-range-selector {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  padding-top: 18px;
-  margin-top: 4px;
-  border-top: none;
-  flex-wrap: wrap;
-}
-
-.range-btn {
-  padding: 10px 18px;
-  border-radius: 24px;
-  background-color: #f8fafc;
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  font-size: 14px;
-  font-weight: 600;
-  color: #475569;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-width: 60px;
-
-  &:hover {
-    background-color: #ffffff;
-    border-color: rgba(167, 139, 250, 0.45);
-    color: #7c3aed;
-  }
-
-  &.active {
-    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-    color: #ffffff;
-    border-color: transparent;
-    box-shadow: 0 10px 22px rgba(139, 92, 246, 0.24);
-  }
-}
-
-// Old Chart Container (Keep for compatibility)
-.chart-container {
-  margin-bottom: 24px;
-  padding: 20px;
-  background-color: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
-  height: 420px;
-}
-
-// Liquidity Button
-.liquidity-btn {
-  width: 100%;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-  border-radius: 24px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.25);
-
-  span {
-    font-size: 17px;
-    font-weight: 600;
-    color: #ffffff;
-    letter-spacing: 0.3px;
-  }
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-}
-
-// Statistics Section
-.statistics-section {
-  margin-bottom: 24px;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.section-title {
-  font-weight: 600;
-  font-size: 20px;
-  color: #121212;
-  margin: 0;
-}
-
-.view-all {
-  font-weight: 400;
-  font-size: 14px;
-  color: #7d41ff;
-  cursor: pointer;
-  transition: color 0.3s ease;
-
-  &:hover {
-    color: #7c3aed;
-  }
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.stat-card {
-  padding: 8px 12px;
-  height: 65px;
-  background-color: #f5f5f5;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-  background: rgba(255, 255, 255, 0.75);  
-    border-radius: 18px;
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
-
-  &:hover {
-    background-color: #f3f4f6;
-    transform: translateY(-2px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  }
-}
-
-.stat-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: #6b7280;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 18px;
-  font-weight: 700;
-  color: #1f2937;
-  word-break: break-word;
-}
-
-// Details Section
-.token-detail-nav {
-  margin-bottom: 24px;
-}
-
-.token-detail-tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  padding: 4px;
-  background-color: #f9fafb;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.75);  
-    border-radius: 18px;
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
-}
-
-.token-detail-tab {
-  flex: 1;
-  padding: 10px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #9ca3af;
-  background: transparent;
+  background: #ffffff;
   border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-
-  &:hover {
-    color: #6b7280;
-  }
-
-  &.active {
-    background-color: #ffffff;
-    color: #111;
-    font-weight: 600;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  }
-}
-
-.token-detail-card {
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 16px;
-  border: 1px solid #f0f0f0;
-  background: rgba(255, 255, 255, 0.75);  
-    border-radius: 18px;
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
-}
-
-.token-detail-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.token-detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.token-detail-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #6b7280;
-}
-
-.token-detail-value {
-  font-size: 14px;
-  font-weight: 600;
-  color: #111;
-
-  &--green {
-    color: #22c55e;
-  }
-
-  &--red {
-    color: #ef4444;
-  }
-}
-
-.details-section {
-  margin-bottom: 24px;
 }
 
 .history-tabs {
   display: flex;
-  gap: 4px;
-  margin: 0 8px 16px;
-  padding: 4px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 18px;
-  border: 1px solid rgba(129, 140, 248, 0.25);
-  box-shadow: 
-    0 2px 8px rgba(0, 0, 0, 0.08),
-    inset 0 4px 12px rgba(99, 102, 241, 0.1);
-  position: sticky;
-  top: 80px;
-  z-index: 50;
-  backdrop-filter: blur(10px);
+  gap: 0;
+  margin-top: 18px;
+  border-bottom: 1px solid #eceef2;
 }
 
 .history-tab {
-  flex: 1;
-  padding: 10px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #9ca3af;
-  background: transparent;
   border: none;
-  border-radius: 10px;
+  background: transparent;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #8e8e93;
   cursor: pointer;
-  transition: all 0.2s;
-
-  &:hover {
-    color: #6b7280;
-  }
+  position: relative;
 
   &.active {
-    background-color: #ffffff;
     color: #111;
-    font-weight: 600;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    font-weight: 700;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: #111;
+    }
   }
 }
 
-.details-content {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #4b5563;
-  margin-top: 12px;
-}
-
-// History Section
 .history-section {
   margin-top: 8px;
-  padding: 16px;
-  background-color: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  background: rgba(255, 255, 255, 0.75);  
-    border-radius: 18px;
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
-    margin-top: 76px;
 }
 
 .history-table {
-  overflow-x: auto;
-  overflow-y: auto;
-  min-height: 500px;
-  height: calc(100vh - 250px);
-  max-height: 930px;
-  position: relative;
-
-  @media (max-width: 767px) {
-    height: calc(100vh - 190px);
-    min-height: 500px;
-  }
+  max-height: 420px;
+  overflow: auto;
 }
 
 .history-header,
 .history-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
+  gap: 8px;
   padding: 12px 0;
-  min-width: 500px;
+  min-width: 480px;
 }
 
 .history-grid-four {
@@ -1448,20 +1315,14 @@ watch(activeHistoryTab, () => {
 }
 
 .history-header {
-  border-bottom: 2px solid #e5e7eb;
-  font-weight: 600;
-  color: #6b7280;
-  font-size: 13px;
+  color: #8e8e93;
+  font-size: 12px;
+  border-bottom: 1px solid #f0f1f4;
 }
 
 .history-row {
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 14px;
-  color: #1f2937;
-
-  &:last-child {
-    border-bottom: none;
-  }
+  font-size: 13px;
+  border-bottom: 1px solid #f5f6f8;
 }
 
 .history-col {
@@ -1472,133 +1333,206 @@ watch(activeHistoryTab, () => {
 }
 
 .trade-buy {
-  color: #22c55e;
+  color: #1f9d55;
   font-weight: 600;
 }
 
 .trade-sell {
-  color: #ef4444;
+  color: #e44949;
   font-weight: 600;
 }
 
 .history-loading,
-.history-no-more {
-  padding: 20px;
+.history-no-more,
+.history-empty {
+  padding: 24px 0;
   text-align: center;
-  color: #6b7280;
-  font-size: 14px;
+  color: #8e8e93;
+  font-size: 13px;
 }
 
-.history-loading {
-  color: #8b5cf6;
+.history-empty img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  display: block;
 }
 
-.token-header-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
+.intro-card {
+  border: 1px solid #eceef2;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
 
-.token-header-name {
-  font-size: 24px;
-  font-weight: 700;
-  color: #1f2937;
-}
-
-// Reusable token icon styles for Tab 2
-.token-icon-wrapper {
-  flex-shrink: 0;
-}
-
-.token-icon-img {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.token-icon-placeholder {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ffa941 0%, #ff8c00 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.token-description {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #4b5563;
-  margin-bottom: 20px;
-}
-
-.token-links {
-  margin-bottom: 24px;
-}
-
-.token-link {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-  font-size: 14px;
-
-  .link-label {
-    color: #6b7280;
-    font-weight: 500;
+  h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
   }
 
-  .link-value {
-    color: #8b5cf6;
-    word-break: break-all;
-    text-decoration: none;
+  > p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #8e8e93;
+  }
+}
 
-    &:hover {
-      text-decoration: underline;
+.intro-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+
+  strong {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-all;
+  }
+}
+
+.token-detail-nav {
+  margin-bottom: 14px;
+}
+
+.token-detail-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #eceef2;
+  margin-bottom: 12px;
+}
+
+.token-detail-tab {
+  border: none;
+  background: transparent;
+  padding: 12px 12px;
+  font-size: 13px;
+  color: #8e8e93;
+  cursor: pointer;
+  position: relative;
+
+  &.active {
+    color: #111;
+    font-weight: 700;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: #111;
     }
   }
 }
 
-.subsection-title {
-  font-size: 18px;
+.token-detail-card {
+  border: 1px solid #eceef2;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.token-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.token-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.token-detail-label {
+  font-size: 13px;
+  color: #8e8e93;
+}
+
+.token-detail-value {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+
+  &--green {
+    color: #1f9d55;
+  }
+
+  &--red {
+    color: #e44949;
+  }
+}
+
+.risk-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #5b6cff;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid #f0f1f4;
+  backdrop-filter: blur(8px);
+}
+
+.bottom-bar__ghost,
+.bottom-bar__primary {
+  height: 48px;
+  border: none;
+  border-radius: 999px;
+  font-size: 15px;
   font-weight: 700;
-  color: #1f2937;
-  margin: 24px 0 16px 0;
+  cursor: pointer;
 }
 
-// Override Element Plus Tabs
-:deep(.el-tabs) {
-  .el-tabs__item {
-    color: #6b7280;
-    font-weight: 500;
-  }
-
-  .el-tabs__item.is-active {
-    color: #8b5cf6;
-  }
-
-  .el-tabs__active-bar {
-    background-color: #8b5cf6;
-  }
-
-  .el-tabs__nav-wrap:after {
-    height: 1px;
-    background-color: #e5e7eb;
-  }
+.bottom-bar__ghost {
+  background: #f2f4f7;
+  color: #111;
 }
 
-:deep(.el-page-header) {
-  .el-page-header__back {
-    color: #1f2937;
+.bottom-bar__primary {
+  background: #3b5ded;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(59, 93, 237, 0.25);
+}
+
+@media (min-width: 768px) {
+  .detail-wrap {
+    padding-top: 24px;
   }
 
-  .el-page-header__title {
-    color: #1f2937;
+  .chart-main {
+    height: 380px;
   }
 }
 </style>

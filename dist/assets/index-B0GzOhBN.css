@@ -1,0 +1,45 @@
+[data-v-f12453b3] .van-nav-bar {
+  background-color: #FFF;
+  backdrop-filter: blur(0.2px);
+  z-index: 99;
+}
+[data-v-f12453b3] .van-nav-bar .van-nav-bar__title {
+  max-width: none;
+  width: 92%;
+}
+[data-v-f12453b3] .van-nav-bar .van-icon {
+  color: #8486a7;
+}
+[data-v-f12453b3] .van-search {
+  padding: 0;
+  width: 100%;
+}
+[data-v-f12453b3] .van-search .van-search__content {
+  background-color: #ecf1ff;
+  font-size: 12px;
+}
+[data-v-f12453b3] .van-search .van-field__control {
+  -webkit-appearance: none;
+  font-size: 12px;
+  font-weight: 400;
+  font-size: 12px;
+  color: #8486a7;
+}[data-v-d53882c3] .van-tabbar-item__icon {
+  margin-bottom: 12px !important;
+}
+[data-v-d53882c3] .van-tabbar-item__icon img {
+  display: block;
+}
+[data-v-d53882c3] .van-tabbar-item__text {
+  font-size: 14px !important;
+  font-weight: bold;
+}
+[data-v-d53882c3] .van-tabbar {
+  height: 100px !important;
+  font-size: 14px !important;
+}
+[data-v-d53882c3] .van-tabbar {
+  background: #FFF !important;
+  backdrop-filter: blur(20px);
+  font-size: 14px !important;
+}

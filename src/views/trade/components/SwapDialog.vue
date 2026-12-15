@@ -1,115 +1,110 @@
 <template>
   <div>
-    <van-popup v-model:show="show" round :close-on-click-overlay="false">
-      <div class="swap-dialog loading-overlay-wrapper">
+    <van-popup
+      v-model:show="show"
+      round
+      :position="isMobile ? 'bottom' : 'center'"
+      :close-on-click-overlay="false"
+      :style="isMobile ? { maxWidth: '480px', margin: '0 auto' } : { width: '480px', maxWidth: '92vw' }"
+    >
+      <div class="swap-sheet loading-overlay-wrapper">
         <LoadingOverlay :visible="loading" :label="_t18('trade_49')" :caption="_t18('trade_53')" />
-        
-        <!-- Close Button -->
-        <div class="close-btn" @click="close">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </div>
 
-        <!-- From Section -->
-        <div class="swap-section">
-          <div class="currency-box primary-box">
-            <div class="currency-left">
-              <div class="currency-icon">
-                <img v-if="froCurrency == 'BTC'" src="@/assets/imgs/BTC.png" alt="" />
-                <img v-else :src="gettokenInfo.tokenInfo.iconUrl[0]" alt="" />
-              </div>
-              <div class="currency-info">
-                <span class="currency-name">{{ froCurrency }}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
-            </div>
-            <div class="currency-right">
-              <input 
-                v-model="froValue" 
-                type="number" 
-                :placeholder="_t18('trade_42')" 
-                @input="changefroValue"
-                class="amount-input"
-              />
+        <button type="button" class="swap-sheet__close" @click="close">
+          <img src="@/assets/imgs/payfi/icon-close.png" alt="" />
+        </button>
+        <div class="swap-sheet__handle" />
+        <h3 class="swap-sheet__title">{{ _t18('header_1') }}</h3>
+
+        <div class="swap-card">
+          <div class="swap-card__top">
+            <em>{{ isZh ? '支付' : _t18('trade_39') }}</em>
+            <div class="swap-card__avail">
+              <span>{{ _t18('trade_44') }} {{ toBalance }}</span>
+              <button type="button" @click="froValue = toBalance; changefroValue()">{{ _t18('trade_16') }}</button>
             </div>
           </div>
-          <!-- <div class="balance-text">{{ _t18('trade_44') }}: {{ toBalance }} {{ froCurrency }}</div> -->
-        </div>
-
-        <!-- Swap Button -->
-        <div class="swap-btn-wrapper">
-          <div class="swap-btn" @click="JHAD">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <polyline points="19 12 12 19 5 12"></polyline>
-              <polyline points="19 5 12 12 5 5"></polyline>
-            </svg>
-          </div>
-        </div>
-
-        <!-- To Section -->
-        <div class="swap-section">
-          <div class="currency-box">
-            <div class="currency-left">
-              <div class="currency-icon">
-                <img v-if="froCurrency !== 'BTC'" src="@/assets/imgs/BTC.png" alt="" />
-                <img v-else :src="gettokenInfo.tokenInfo.iconUrl[0]" alt="" />
-              </div>
-              <div class="currency-info">
-                <span class="currency-name">{{ toCurrency }}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
-            </div>
-            <div class="currency-right">
-              <input 
-                v-model="toValue" 
-                type="number" 
-                :placeholder="_t18('trade_42')" 
-                class="amount-input"
-                readonly
-              />
+          <div class="swap-card__main">
+            <input
+              v-model="froValue"
+              type="number"
+              placeholder="0.00"
+              @input="changefroValue"
+            />
+            <div class="token-pill">
+              <img v-if="froCurrency == 'BTC'" src="@/assets/imgs/BTC.png" alt="" />
+              <img v-else :src="gettokenInfo.tokenInfo.iconUrl[0]" alt="" />
+              <span>{{ froCurrency }}</span>
+              <img class="token-pill__chevron" src="@/assets/imgs/payfi/icon-chevron-down.png" alt="" />
             </div>
           </div>
         </div>
 
-        <!-- Info Section -->
-        <div class="info-section">
-          <div class="info-row">
-            <span class="info-label">{{ _t18('trade_44') }}</span>
-            <span class="info-value">{{ toBalance }} {{ froCurrency }}</span>
+        <button type="button" class="swap-switch" @click="JHAD">
+          <img src="@/assets/imgs/payfi/swap-arrows.svg" alt="" />
+        </button>
+
+        <div class="swap-card">
+          <div class="swap-card__top">
+            <em>{{ isZh ? '预计收到' : _t18('trade_40') }}</em>
           </div>
-          <div class="info-row">
-            <span class="info-label">{{ _t18('trade_41') }}</span>
-            <span class="info-value">0.5% </span>
-          </div>
-          <div class="info-row" v-if="tokenInfoName == 'BK2' || tokenInfoName == 'BK2'">
-            <span class="info-label">{{ _t18('trade_72') }}</span>
-            <span class="info-value">5%</span>
-          </div>
-          <div class="info-row" v-if="(tokenInfoName == 'BK2' || tokenInfoName == 'BK2')&&hasProfitTaxcaller">
-            <span class="info-label">{{ _t18('trade_73') }}</span>
-            <span class="info-value">15%</span>
+          <div class="swap-card__main">
+            <input v-model="toValue" type="number" placeholder="0.000" readonly />
+            <div class="token-pill">
+              <img v-if="froCurrency !== 'BTC'" src="@/assets/imgs/BTC.png" alt="" />
+              <img v-else :src="gettokenInfo.tokenInfo.iconUrl[0]" alt="" />
+              <span>{{ toCurrency }}</span>
+              <img class="token-pill__chevron" src="@/assets/imgs/payfi/icon-chevron-down.png" alt="" />
+            </div>
           </div>
         </div>
-        
-        <!-- Transaction Button -->
-        <div class="transaction-btn" @click="tradeConfirmation">
-          <span>{{ _t18('header_1') }}</span>
+
+        <div class="swap-meta">
+          <div>
+            <span>{{ isZh ? '滑点容忍度' : _t18('trade_41') }}</span>
+            <strong>1%</strong>
+          </div>
+          <div>
+            <span>{{ isZh ? '网络手续费' : _t18('my_15') }}</span>
+            <strong>0.000002 BTC</strong>
+          </div>
+          <div v-if="tokenInfoName == 'BK2' || tokenInfoName == 'BK2'">
+            <span>{{ _t18('trade_72') }}</span>
+            <strong>5%</strong>
+          </div>
+          <div v-if="(tokenInfoName == 'BK2' || tokenInfoName == 'BK2') && hasProfitTaxcaller">
+            <span>{{ _t18('trade_73') }}</span>
+            <strong>15%</strong>
+          </div>
         </div>
+
+        <div class="swap-tip">
+          <img class="swap-tip__icon" src="@/assets/imgs/payfi/icon-info.png" alt="" />
+          <span>
+            {{
+              isZh
+                ? '价格可能随市场波动，确认前请核对交易信息。'
+                : 'Price may fluctuate. Please review trade details before confirming.'
+            }}
+          </span>
+        </div>
+
+        <button type="button" class="swap-cta" @click="tradeConfirmation">
+          {{ isZh ? '预览交易' : _t18('header_1') }}
+        </button>
       </div>
     </van-popup>
+    <TradeStatusDialog
+      ref="tradeStatusRef"
+      @back="onTradeStatusBack"
+      @retry="onTradeStatusRetry"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, inject, onMounted, defineEmits, watch } from 'vue'
-import { ArrowRightBold } from '@element-plus/icons-vue'
+import { ref, inject, onMounted, defineEmits, watch, computed } from 'vue'
+import TradeStatusDialog from '@/components/TradeStatusDialog/index.vue'
 import { useRouter, useRoute } from 'vue-router'
 import useWeb3 from '@/hooks/useWeb3.js'
 import { getTemp, getTempHourMinuteSechond } from '@/utils/index'
@@ -117,7 +112,10 @@ const { formatStringWithPlaceholder, satoshiToBTC, btcToSatoshi, BTCCharge, Mode
 import { useAddressCounterStore } from '@/stores/user.js'
 import { _t18 } from '@/utils/public.js'
 import { useI18n } from 'vue-i18n'
+import { useScreen } from '@/hooks/useScreen'
 const { t, locale } = useI18n()
+const { isMobile } = useScreen()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 import LoadingOverlay from '@/components/LoadingOverlay/index.vue'
 import { requestPayPassword } from '@/utils/payPassword.js'
 import { formatPasswordResultError } from '@/utils/passwordResult.js'
@@ -213,18 +211,29 @@ const tradeConfirmation = async () => {
         type: 'success',
       })
     }
-    return ElMessage({
-      message: formatPasswordResultError(Result.err, t) || t('pwd_17'),
-      type: 'warning',
+    tradeStatusRef.value?.open({
+      description: formatPasswordResultError(Result.err, t) || t('pwd_17'),
     })
+    return
   } catch (error) {
-    ElMessage({
-      message: formatPasswordResultError(error?.message, t) || error?.message || '交易失败，请重试',
-      type: 'warning',
+    close()
+    tradeStatusRef.value?.open({
+      description:
+        formatPasswordResultError(error?.message, t) ||
+        error?.message ||
+        '交易失败，请重试',
     })
   } finally {
     loading.value = false
   }
+}
+const tradeStatusRef = ref()
+const onTradeStatusBack = () => {
+  show.value = true
+}
+const onTradeStatusRetry = () => {
+  show.value = true
+  tradeConfirmation()
 }
 const open = () => {
   show.value = true
@@ -279,239 +288,200 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-// Dialog Container
-.swap-dialog {
-  width: 90vw;
-  max-width: 420px;
-  padding: 50px 24px 28px;
-  background-color: #ffffff;
-  border-radius: 40px;
+.swap-sheet {
   position: relative;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  background: #fff;
+  padding: 8px 16px 28px;
+  color: #111;
 }
 
-// Close Button
-.close-btn {
+.swap-sheet__close {
   position: absolute;
-  top: 8px;
-  right: 25px;
-  width: 32px;
-  height: 32px;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  color: #9ca3af;
-
-  &:hover {
-    background-color: #f3f4f6;
-    color: #1f2937;
-  }
-}
-
-// Swap Section
-.swap-section {
-  margin-bottom: 16px;
-}
-
-// Currency Box
-.currency-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 17px;
-  background-color: #ffffff;
-  border: 2px solid #e5e7eb;
-  border-radius: 16px;
-  transition: all 0.3s ease;
-  gap: 16px;
-
-  &:hover {
-    border-color: #d1d5db;
-  }
-
-  &.primary-box {
-    border-color: #60a5fa;
-    border-width: 2px;
-  }
-}
-
-.currency-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.currency-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f3f4f6;
+  z-index: 3;
 
   img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width: 14px;
+    height: 14px;
   }
 }
 
-.currency-info {
+.swap-sheet__handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  margin: 4px auto 12px;
+}
+
+.swap-sheet__title {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.swap-card {
+  border-radius: 16px;
+  background: #eef3ff;
+  padding: 14px;
+}
+
+.swap-card__top {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+
+  em {
+    font-style: normal;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+}
+
+.swap-card__avail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #8e8e93;
+
+  button {
+    border: none;
+    background: transparent;
+    color: #3b5ded;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+}
+
+.swap-card__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    font-weight: 700;
+    color: #111;
+    outline: none;
+  }
+}
+
+.token-pill {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.currency-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2937;
-}
-
-.currency-right {
-  flex: 1;
-  min-width: 0;
-}
-
-.amount-input {
-  width: 100%;
-  border: none;
-  outline: none;
-  background: transparent;
-  text-align: right;
-  font-size: 18px;
-  font-weight: 600;
-  color: #1f2937;
-
-  &::placeholder {
-    color: #d1d5db;
-    font-weight: 400;
-  }
-
-  &::-webkit-outer-spin-button,
-  &::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  &[readonly] {
-    color: #6b7280;
-  }
-}
-
-.balance-text {
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  background: #fff;
   font-size: 13px;
-  color: #6b7280;
-  margin-top: 8px;
-  padding-left: 4px;
+  font-weight: 700;
+
+  img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+  }
+
+  .token-pill__chevron {
+    width: 10px;
+    height: 10px;
+    border-radius: 0;
+    opacity: 0.55;
+  }
 }
 
-// Swap Button Wrapper
-.swap-btn-wrapper {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-  position: relative;
-  z-index: 10;
-}
-
-.swap-btn {
-  width: 48px;
-  height: 48px;
+.swap-switch {
+  width: 40px;
+  height: 40px;
+  margin: -8px auto;
+  border: 4px solid #fff;
   border-radius: 50%;
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-  color: #ffffff;
+  position: relative;
+  z-index: 2;
+  padding: 0;
 
-  &:hover {
-    transform: rotate(180deg) scale(1.1);
-    box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
-  }
-
-  &:active {
-    transform: rotate(180deg) scale(1);
+  img {
+    width: 16px;
+    height: 16px;
   }
 }
 
-// Info Section
-.info-section {
-  margin-top: 24px;
-  margin-bottom: 24px;
-  padding-top: 20px;
-  border-top: 1px solid #f3f4f6;
-}
-
-.info-row {
+.swap-meta {
+  margin-top: 16px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
+  flex-direction: column;
+  gap: 10px;
 
-  &:last-child {
-    margin-bottom: 0;
+  > div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+
+  strong {
+    color: #111;
+    font-weight: 700;
   }
 }
 
-.info-label {
-  font-size: 14px;
-  color: #9ca3af;
-  font-weight: 400;
+.swap-tip {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #5b6cff;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-.info-value {
-  font-size: 14px;
-  color: #1f2937;
-  font-weight: 600;
+.swap-tip__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  filter: brightness(0) saturate(100%) invert(42%) sepia(78%) saturate(1846%) hue-rotate(214deg) brightness(97%) contrast(92%);
 }
 
-// Transaction Button
-.transaction-btn {
+.swap-cta {
+  margin-top: 16px;
   width: 100%;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-  border-radius: 20px;
+  height: 50px;
+  border: none;
+  border-radius: 34px;
+  background: #3b5ded;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-
-  span {
-    font-size: 16px;
-    font-weight: 600;
-    color: #ffffff;
-    letter-spacing: 0.3px;
-  }
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
 }
 
-// Override van-popup styles
-:deep(.van-popup) {
-  background-color: transparent;
-  box-shadow: none;
-}
-
-:deep(.van-popup__close-icon) {
-  display: none;
-}
 </style>

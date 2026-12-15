@@ -26,7 +26,15 @@
           v-if="filteredTransactions.length === 0"
           class="flex flex-col items-center justify-center py-[60px]"
         >
-          <span class="text-14px c-#8B8B8B">{{ _t18('my_56') }}</span>
+          <img
+            src="@/assets/imgs/payfi/empty-record.png"
+            alt=""
+            class="w-[112px] h-[112px] object-contain mb-[16px]"
+          />
+          <span class="text-15px font-600 c-#8E8E93">{{ _t18('my_56') }}</span>
+          <span class="text-13px c-#B0B3BA mt-[8px] text-center">
+            {{ String(locale || '').startsWith('zh') ? '你的资产与参与记录会显示在这里。' : 'Your assets and activity will show up here.' }}
+          </span>
         </div>
         <div
           v-else
@@ -84,6 +92,8 @@ import { getTemp } from '@/utils/index'
 import VNavBack from '@/components/VNavBack/index.vue'
 import { _t18 } from '@/utils/public.js'
 import { bkbtcApi } from '@/utils/bkbtcApi.js'
+import { useI18n } from 'vue-i18n'
+const { locale } = useI18n()
 const route = useRoute()
 const useAddressCounter = useAddressCounterStore()
 const activeTab = ref('recharge')

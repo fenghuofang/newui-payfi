@@ -179,13 +179,13 @@ onMounted(async () => {
       horizontal: {
         show: true,
         size: 1,
-        color: 'rgba(148, 163, 184, 0.22)',
-        style: 'dashed',
-        dashedValue: [4, 4]
+        color: 'rgba(148, 163, 184, 0.18)',
+        style: 'solid',
+        dashedValue: [2, 2],
       },
       vertical: {
-        show: false
-      }
+        show: false,
+      },
     },
     candle: {
       type: 'candle_solid',
@@ -194,43 +194,32 @@ onMounted(async () => {
         upColor: '#22c55e',
         downColor: '#ef4444',
         noChangeColor: '#94a3b8',
-        upBorderColor: '#16a34a',
-        downBorderColor: '#dc2626',
+        upBorderColor: '#22c55e',
+        downBorderColor: '#ef4444',
         noChangeBorderColor: '#94a3b8',
         upWickColor: '#22c55e',
         downWickColor: '#ef4444',
-        noChangeWickColor: '#94a3b8'
+        noChangeWickColor: '#94a3b8',
       },
       priceMark: {
         show: true,
         high: {
-          show: true,
-          color: '#64748b',
-          textOffset: 4,
-          textSize: 11,
-          textFamily: 'Helvetica Neue',
-          textWeight: '500'
+          show: false,
         },
         low: {
-          show: true,
-          color: '#64748b',
-          textOffset: 4,
-          textSize: 11,
-          textFamily: 'Helvetica Neue',
-          textWeight: '500'
+          show: false,
         },
         last: {
           show: true,
           compareRule: 'current_open',
-          upColor: '#374151',
-          downColor: '#374151',
-          noChangeColor: '#374151',
+          upColor: '#22c55e',
+          downColor: '#ef4444',
+          noChangeColor: '#64748b',
           line: {
             show: true,
             style: 'dashed',
             dashedValue: [4, 4],
             size: 1,
-            color: 'rgba(100, 116, 139, 0.45)'
           },
           text: {
             show: true,
@@ -246,117 +235,55 @@ onMounted(async () => {
             borderDashedValue: [2, 2],
             color: '#ffffff',
             family: 'Helvetica Neue',
-            weight: '600',
-            borderRadius: 4
+            weight: '700',
+            borderRadius: 6,
           },
-          extendTexts: []
-        }
+          extendTexts: [],
+        },
       },
       tooltip: {
         showRule: 'follow_cross',
-        showType: 'rect',
-        rect: {
-          position: 'fixed',
-          paddingLeft: 8,
-          paddingRight: 8,
-          paddingTop: 6,
-          paddingBottom: 6,
-          offsetLeft: 12,
-          offsetTop: 12,
-          offsetRight: 12,
-          offsetBottom: 12,
-          borderRadius: 12,
-          borderSize: 1,
-          borderColor: 'rgba(139, 92, 246, 0.12)',
-          color: 'rgba(255, 255, 255, 0.92)'
-        },
-        title: {
-          show: true,
-          size: 13,
-          family: 'Helvetica Neue',
-          weight: '600',
-          color: '#111827',
-          marginLeft: 8,
-          marginTop: 6,
-          marginRight: 8,
-          marginBottom: 4
-        },
-        legend: {
-          size: 12,
-          family: 'Helvetica Neue',
-          weight: '500',
-          color: '#6b7280',
-          marginLeft: 8,
-          marginTop: 4,
-          marginRight: 8,
-          marginBottom: 6,
-          defaultValue: '--',
-          template: [
-            { title: 'Time', value: '{time}' },
-            { title: 'Open', value: '{open}' },
-            { title: 'High', value: '{high}' },
-            { title: 'Low', value: '{low}' },
-            { title: 'Close', value: '{close}' }
-          ]
-        },
-        features: []
-      }
+        showType: 'standard',
+        features: [],
+      },
     },
     xAxis: {
       show: true,
       size: 'auto',
       axisLine: {
-        show: false
+        show: false,
       },
       tickText: {
         show: true,
-        color: '#9ca3af',
+        color: '#98a2b3',
         family: 'Helvetica Neue',
         weight: '500',
         size: 11,
         marginStart: 8,
-        marginEnd: 8
+        marginEnd: 8,
       },
       tickLine: {
-        show: false
-      }
-    },
-    timeScale: {
-      show: true,
-      size: 'auto',
-      axisLine: {
-        show: true,
-        color: '#e5e7eb',
-        size: 1
+        show: false,
       },
-      tickText: {
-        show: true,
-        color: '#9ca3af',
-        family: 'Helvetica Neue',
-        weight: '500',
-        size: 10,
-        marginStart: 4,
-        marginEnd: 4
-      }
     },
     yAxis: {
       show: true,
       size: 'auto',
       axisLine: {
-        show: false
+        show: false,
       },
       tickText: {
         show: true,
-        color: '#9ca3af',
+        color: '#98a2b3',
         family: 'Helvetica Neue',
         weight: '500',
         size: 11,
-        marginStart: 10,
-        marginEnd: 10
+        marginStart: 8,
+        marginEnd: 8,
       },
       tickLine: {
-        show: false
-      }
+        show: false,
+      },
     },
     crosshair: {
       show: true,
@@ -367,7 +294,7 @@ onMounted(async () => {
           style: 'dashed',
           dashedValue: [4, 4],
           size: 1,
-          color: 'rgba(100, 116, 139, 0.28)'
+          color: 'rgba(100, 116, 139, 0.28)',
         },
         text: {
           show: true,
@@ -375,19 +302,19 @@ onMounted(async () => {
           color: '#ffffff',
           size: 11,
           family: 'Helvetica Neue',
-          weight: '500',
+          weight: '600',
           borderStyle: 'solid',
           borderDashedValue: [2, 2],
           borderSize: 0,
           borderColor: 'transparent',
-          borderRadius: 4,
+          borderRadius: 6,
           paddingLeft: 8,
           paddingRight: 8,
           paddingTop: 4,
           paddingBottom: 4,
-          backgroundColor: '#374151'
+          backgroundColor: '#22c55e',
         },
-        features: []
+        features: [],
       },
       vertical: {
         show: true,
@@ -396,7 +323,7 @@ onMounted(async () => {
           style: 'dashed',
           dashedValue: [4, 4],
           size: 1,
-          color: 'rgba(100, 116, 139, 0.2)'
+          color: 'rgba(100, 116, 139, 0.2)',
         },
         text: {
           show: true,
@@ -404,25 +331,24 @@ onMounted(async () => {
           color: '#ffffff',
           size: 11,
           family: 'Helvetica Neue',
-          weight: '500',
+          weight: '600',
           borderStyle: 'solid',
           borderDashedValue: [2, 2],
           borderSize: 0,
           borderColor: 'transparent',
-          borderRadius: 4,
+          borderRadius: 6,
           paddingLeft: 8,
           paddingRight: 8,
           paddingTop: 4,
           paddingBottom: 4,
-          backgroundColor: '#374151'
-        }
-      }
-    }
+          backgroundColor: '#64748b',
+        },
+      },
+    },
   })
   applyBarSpace(0)
-  chart.setOffsetRightDistance(0)
+  chart.setOffsetRightDistance(12)
   chart.setRightMinVisibleBarCount(2)
-
   // 设置自定义API格式化时间和价格
   chart.setCustomApi({
     formatDate: (dateTimeFormat, timestamp) => {
@@ -474,14 +400,9 @@ onUnmounted(() => {
 .chart-container {
   width: 100%;
   height: 100%;
-  min-height: 400px;
-  border-radius: 22px;
+  min-height: 360px;
+  border-radius: 0;
   overflow: hidden;
-  background:
-    radial-gradient(circle at top, rgba(139, 92, 246, 0.08), transparent 38%),
-    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 16px 40px rgba(15, 23, 42, 0.06);
+  background: #ffffff;
 }
 </style>

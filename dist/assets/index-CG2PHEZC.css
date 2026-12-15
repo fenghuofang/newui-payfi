@@ -1,0 +1,63 @@
+.pay-password[data-v-7dbd5244] {
+  width: 90vw;
+  max-width: 400px;
+  padding: 28px 24px 24px;
+  background: #ffffff;
+  border-radius: 24px;
+}
+.pay-password__title[data-v-7dbd5244] {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111111;
+  text-align: center;
+}
+.pay-password__desc[data-v-7dbd5244] {
+  margin: 12px 0 20px;
+  font-size: 14px;
+  line-height: 22px;
+  color: #666666;
+  text-align: center;
+}
+.pay-password__label[data-v-7dbd5244] {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #374151;
+}
+.pay-password__input[data-v-7dbd5244] {
+  width: 100%;
+  height: 46px;
+  margin-bottom: 20px;
+  padding: 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  outline: none;
+  font-size: 16px;
+  color: #111111;
+  box-sizing: border-box;
+}
+.pay-password__input[data-v-7dbd5244]:focus {
+  border-color: #7d41ff;
+}
+.pay-password__actions[data-v-7dbd5244] {
+  display: flex;
+  gap: 12px;
+}
+.pay-password__cancel[data-v-7dbd5244],
+.pay-password__submit[data-v-7dbd5244] {
+  flex: 1;
+  height: 46px;
+  border: none;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pay-password__cancel[data-v-7dbd5244] {
+  background: #f3f4f6;
+  color: #374151;
+}
+.pay-password__submit[data-v-7dbd5244] {
+  background: #7d41ff;
+  color: #ffffff;
+}

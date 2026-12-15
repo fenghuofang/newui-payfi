@@ -1,136 +1,158 @@
-<!--
- * @Author: pq yxqxq79@gmail.com
- * @Date: 2025-08-14 23:37:15
- * @LastEditors: pq yxqxq79@gmail.com
- * @LastEditTime: 2025-11-12 00:55:57
- * @FilePath: \DCBBPrivated:\小花\lv-payfi-swap\src\views\home\components\Footer.vue
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
 <script setup>
-import { useScreen } from '@/hooks/useScreen'
-const { isMobile } = useScreen()
-
+import { useRouter } from 'vue-router'
 import { _t18 } from '@/utils/public.js'
-import { useI18n } from 'vue-i18n'
-const { t, locale } = useI18n()
+
+const router = useRouter()
+
+const navs = [
+  { name: 'home_144', path: '/trade' },
+  { name: 'home_145', path: '/coinIssuance' },
+  { name: 'home_146', path: '/fluidity' },
+  { name: 'home_147', path: '/my' },
+]
 </script>
 
 <template>
-  <div
-    :class="isMobile ? 'footer_mobile' : 'footer_pc'"
-    class="footer_box"
-  >
-    <div class="footer_1">
-      <img
-        src="@/assets/imgs/logo-icon.png"
-        class="h-[40px] w-[40px]"
-        alt=""
-      />
-      <span class="c-#19363F text-[20px] ml-2">PayFi.Fun</span>
+  <footer class="footer">
+    <div class="inner">
+      <div class="brand">
+        <div class="brand__left">
+          <img src="@/assets/home-v2/logo-p.png" alt="" />
+          <strong>Pay Fi</strong>
+        </div>
+        <span>Bitcoin Ecosystem</span>
+      </div>
+
+      <nav class="nav">
+        <button
+          v-for="item in navs"
+          :key="item.path"
+          type="button"
+          @click="router.push(item.path)"
+        >
+          {{ _t18(item.name) }}
+        </button>
+      </nav>
+
+      <p class="copy">{{ _t18('home_148') }}</p>
     </div>
- 
-    <div class="footer_3">
-      <div>{{ _t18('home_51') }}</div>
-    </div>
-  </div>
+  </footer>
 </template>
 
 <style scoped lang="scss">
-.footer_box {
+.footer {
   width: 100%;
-  text-align: center;
-  position: relative;
-  margin-top: 110px;
-  background: rgba(25,54,63,0.01);
-  box-shadow: inset 0px 0 4px 0px rgba(25,54,63,0.04);
-  border-radius: 0px 0px 0px 0px;
-  border: 1px solid rgba(25,54,63,0.02);
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(32px);
-  animation: footerRise 0.8s ease-out 0.2s forwards;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -120px -40px 60px;
-    background: linear-gradient(140deg, rgba(27, 95, 253, 0.08), rgba(13, 111, 180, 0.08), transparent 75%);
-    opacity: 0;
-    animation: footerGlow 2.4s ease-out 0.4s forwards;
-  }
-
-  .footer_1 {
-    height: 86px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    // img {
-    //   width: 174px;
-    //   height: 40px;
-    // }
-  }
-
+  background: #fff;
+  border-top: 1px solid #eef2f8;
 }
-.footer_pc {
-  height: 120px;
-  // background: url('@/assets/imgs/footerBg.png') no-repeat;
-  // background-size: 100% 100%;
-  .footer_3 {
-    position: absolute;
-    bottom: 0px;
-    left: 380px;
-    right: 380px;
-    text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    height: 39px;
-    background-color: #F8F9F9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    div {
-      font-weight: 500;
-      font-size: 13px;
-      color: #a0a0b8;
-    }
+
+.inner {
+  width: 100%;
+  max-width: 375px;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  img {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  strong {
+    font-size: 16px;
+    color: #0f172a;
   }
 }
-.footer_mobile {
-  height: 125px;
-  // background: url('@/assets/imgs/footerBg.png') no-repeat;
-  // background-size: 100% 100%;
-  .footer_3 {
-    position: absolute;
-    bottom: 0px;
-    text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #F8F9F9;
-    width: 100%;
-    div {
-      font-weight: 500;
-      font-size: 11px;
-      color: #19363F;
+
+.brand > span {
+  font-size: 12px;
+  color: #98a2b3;
+}
+
+.nav {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid #eef2f8;
+  border-bottom: 1px solid #eef2f8;
+
+  button {
+    border: none;
+    background: transparent;
+    height: 44px;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 28%;
+      bottom: 28%;
+      width: 1px;
+      background: #eef2f8;
     }
   }
 }
 
-@keyframes footerRise {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.copy {
+  margin: 14px 0 0;
+  color: #98a2b3;
+  font-size: 12px;
 }
 
-@keyframes footerGlow {
-  0% { opacity: 0; }
-  60% { opacity: 1; }
-  100% { opacity: 0.35; }
+@media (min-width: 993px) {
+  .inner {
+    max-width: 1120px;
+    padding: 28px 40px 40px;
+  }
+
+  .brand__left {
+    gap: 10px;
+
+    img {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+    }
+
+    strong {
+      font-size: 18px;
+    }
+  }
+
+  .brand > span {
+    font-size: 13px;
+  }
+
+  .nav {
+    margin-top: 20px;
+
+    button {
+      height: 52px;
+      font-size: 14px;
+    }
+  }
+
+  .copy {
+    margin-top: 18px;
+    font-size: 13px;
+  }
 }
 </style>

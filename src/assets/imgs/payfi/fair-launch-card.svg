@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100" fill="none">
+  <defs>
+    <linearGradient id="flc-area" x1="0" y1="20" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="flc-line" x1="8" y1="78" x2="148" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b7d0ff"/>
+      <stop offset="55%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <path d="M8 28H152M8 50H152M8 72H152" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 4" opacity="0.28"/>
+  <path d="M10 78C42 76 58 58 82 54C106 50 122 34 138 22V92H10V78Z" fill="url(#flc-area)"/>
+  <path d="M10 78C42 76 58 58 82 54C106 50 122 34 138 22" stroke="#8fd0ff" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+  <path d="M10 78C42 76 58 58 82 54C106 50 122 34 138 22" stroke="url(#flc-line)" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="82" cy="54" r="3.5" fill="#1e3a8a" stroke="#dbeafe" stroke-width="1.5"/>
+  <circle cx="138" cy="22" r="10" fill="#ffffff" opacity="0.16">
+    <animate attributeName="r" values="7;12;7" dur="2.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.22;0.06;0.22" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="138" cy="22" r="4.5" fill="#ffffff" stroke="#c7dbff" stroke-width="1.5"/>
+</svg>

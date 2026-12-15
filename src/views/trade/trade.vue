@@ -10,9 +10,9 @@
       class="trade-container loading-overlay-wrapper"
     >
       <!-- Search Bar -->
-      <div class="search-container mb-6 flex items-center" >
+      <div class="search-container">
         <div class="search-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.35-4.35"></path>
           </svg>
@@ -21,88 +21,83 @@
           v-model="searchValue"
           @input="handleSearch"
           type="text" 
-          :placeholder="_t18('trade_51')" 
+          :placeholder="_t18('trade_86')" 
           class="search-input"
         />
       </div>
-      <!-- 轮播图 el-carousel -->
-      <div class="mb-16px">
-        <el-carousel  height="140px"  motion-blur indicator-position="none">
-          <el-carousel-item>
-            <img class="w-100% h-100% rounded-12px" src="@/assets/imgs/lb1.png" alt="" srcset="">
-            <div class="textClass">{{ _t18('trade_79') }}</div>
-          </el-carousel-item>
-          <el-carousel-item>
-            <img class="w-100% h-100% rounded-12px" src="@/assets/imgs/lb2.png" alt="" srcset="">
-            
-            <div class="textClass textClass2">{{ _t18('trade_80') }}</div>
-          </el-carousel-item>
-          <el-carousel-item>
-            <img class="w-100% h-100% rounded-12px" src="@/assets/imgs/lb3.png" alt="" srcset="">
-            
-            <div class="textClass3">{{ _t18('trade_81') }}</div>
-          </el-carousel-item>
-        </el-carousel>
+
+      <!-- 市场概览 -->
+      <div class="stats-bar">
+        <div class="stats-bar__item">
+          <em>{{ _t18('trade_87') }}</em>
+          <strong>{{ marketOverview.mcap }}</strong>
+        </div>
+        <div class="stats-bar__item">
+          <em>{{ _t18('trade_88') }}</em>
+          <strong>{{ marketOverview.volume }}</strong>
+        </div>
+        <div class="stats-bar__item">
+          <em>{{ _t18('trade_89') }}</em>
+          <strong>{{ marketOverview.projects }}</strong>
+        </div>
       </div>
+
       <div v-if="isMobile">
-        <!-- Crypto Cards List -->
-        <div class="crypto-list">
-          <div 
-            v-for="(item, index) in tableData" 
+        <div class="list-head">
+          <div class="list-head__left">
+            <h3>{{ _t18('trade_90') }}</h3>
+            <span>{{ total }}</span>
+          </div>
+          <div class="list-head__tag">
+            <i></i>
+            {{ _t18('trade_91') }}
+          </div>
+        </div>
+
+        <div class="list-cols">
+          <span>{{ _t18('trade_92') }}</span>
+          <span>{{ _t18('trade_93') }}</span>
+          <span>{{ _t18('trade_94') }}</span>
+        </div>
+
+        <div class="token-list">
+          <div
+            v-for="(item, index) in tableData"
             :key="index"
+            class="token-row"
             @click="rowClick(item)"
-            class="crypto-card"
           >
-            <!-- Left Section: Icon + Name -->
-            <div class="crypto-info" style="width: 33%;">
-              <div class="crypto-icon">
-                <img 
-                  v-if="item.tokenInfo.iconUrl && item.tokenInfo.iconUrl.length > 0" 
-                  :src="item.tokenInfo.iconUrl[0]" 
-                  alt="" 
+            <div class="token-row__id">
+              <div class="token-row__icon">
+                <img
+                  v-if="item.tokenInfo.iconUrl && item.tokenInfo.iconUrl.length > 0"
+                  :src="item.tokenInfo.iconUrl[0]"
+                  alt=""
                 />
-                <div v-else class="crypto-icon-placeholder">
+                <div v-else class="token-row__placeholder">
                   {{ transformFirstChar(item.tokenInfo.name) }}
                 </div>
               </div>
-              <div class="crypto-name">
-                <div class="name-text">{{ item.tokenInfo.name }}</div>
-                <div class="ticker-text">({{ item.tokenInfo.symbol || item.tokenInfo.name.substring(0, 3).toUpperCase() }})</div>
+              <div class="token-row__meta">
+                <strong>{{ item.tokenInfo.symbol || item.tokenInfo.name }}</strong>
+                <em>{{ formatTokenMcap(item) }} · {{ formatCreatedTime(item.tokenInfo?.created_time) }}</em>
               </div>
             </div>
 
-            <!-- Middle Section: Mini Chart -->
-             <!--item.kline7d  -->
-            <div class="crypto-chart" style="width: 33%;">
-              <svg width="66" height="33" viewBox="0 0 66 33" fill="none">
-                <path 
-                  :d="generateChartPath(item.kline7d)" 
-                  :stroke="getChangeColor(item.kline7d)" 
-                  stroke-width="2" 
-                  fill="none"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+            <div class="token-row__price">
+              <strong>{{ formatTokenUsd(item) }}</strong>
+              <em>{{ formatTokenSats(item) }}</em>
             </div>
 
-            <!-- Right Section: Price + Change -->
-            <div class="crypto-price" style="width: 33%;">
-              <div class="price-text">{{ FROMATNUMBER(Number(item.price).toFixed(1)) }}SATS</div>
-              <div class="change-info">
-                <!-- <span :class="['change-value', getChangeClass(item.price1h)]">
-                  {{ formatPercent(item.price1h) }}
-                </span> -->
-                <span :class="['change-percent', getChangeClass(item.price24h)]">
-                  {{ formatPercentWithToken(item.price24h, item.tokenInfo?.name) }}
-                </span>
-              </div>
+            <div class="token-row__change">
+              <span :class="['change-pill', getChangeClass(item.price24h)]">
+                {{ formatPercentWithToken(item.price24h, item.tokenInfo?.symbol || item.tokenInfo?.name) }}
+              </span>
             </div>
           </div>
         </div>
 
-        <!-- Pagination -->
-        <div class="flex items-center justify-center mt-8">
+        <div class="pager">
           <el-pagination
             :default-page-size="pageSize"
             v-model:current-page="pageNum"
@@ -257,7 +252,38 @@ const pageNum = ref(1) //页数
 const tableData = ref([])
 const loading = ref(false)
 const searchValue = ref('')
+const btcPrice = ref(0)
 let searchTimeout = null
+
+const satsToUsd = (sats) => {
+  const btc = Number(satoshiToBTC(Number(sats) || 0))
+  if (!Number.isFinite(btc) || !btcPrice.value) return null
+  return btc * btcPrice.value
+}
+
+const formatCreatedTime = (time) => {
+  const raw = Number(time)
+  if (!Number.isFinite(raw) || raw <= 0) return '--'
+  const ms = raw > 1e15 ? raw / 1e6 : raw > 1e12 ? raw / 1e3 : raw
+  const diff = Date.now() - ms
+  if (!Number.isFinite(diff) || diff < 0) return '--'
+  const mins = Math.floor(diff / 60000)
+  if (mins < 60) return `${Math.max(mins, 1)}分钟前`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return `${hours}小时前`
+  const days = Math.floor(hours / 24)
+  if (days < 30) return `${days}天前`
+  const months = Math.floor(days / 30)
+  if (months < 12) return `${months}月前`
+  return `${Math.floor(months / 12)}年前`
+}
+
+const fetchBTCPrice = async () => {
+  try {
+    const response = await getData('/v1/btc/price')
+    if (response?.price) btcPrice.value = parseFloat(response.price)
+  } catch (e) {}
+}
 
 const prevClick = async () => {
   getLsit()
@@ -639,7 +665,51 @@ const formatSupply = (item) => {
     : `${formatted} ${item.tokenInfo.symbol || ''}`.trim()
 }
 
+const marketOverview = computed(() => {
+  let mcapSats = 0
+  let volumeSats = 0
+  for (const item of tableData.value || []) {
+    mcapSats += Number(item.marketcap) || 0
+    volumeSats += Number(item.tradingVolume) || 0
+  }
+  const mcapUsd = satsToUsd(mcapSats)
+  const volumeUsd = satsToUsd(volumeSats)
+  return {
+    mcap: mcapUsd !== null ? formatMarketValue(mcapUsd) : `${formatNumberWithSuffix(satoshiToBTC(mcapSats))} BTC`,
+    volume: volumeUsd !== null ? formatMarketValue(volumeUsd) : `${formatNumberWithSuffix(satoshiToBTC(volumeSats))} BTC`,
+    projects: String(total.value || 0),
+  }
+})
+
+const formatTokenUsd = (item) => {
+  if (isMarketToken(item?.tokenInfo?.symbol || item?.tokenInfo?.name)) {
+    return formatPrice(item.price)
+  }
+  const usd = satsToUsd(item?.price)
+  if (usd === null) return '--'
+  if (usd >= 1) return `$${usd.toFixed(2)}`
+  if (usd >= 0.01) return `$${usd.toFixed(3)}`
+  return `$${usd.toFixed(6)}`
+}
+
+const formatTokenSats = (item) => {
+  const n = Number(item?.price)
+  if (!Number.isFinite(n)) return '--'
+  if (isMarketToken(item?.tokenInfo?.symbol || item?.tokenInfo?.name)) {
+    return String(n)
+  }
+  return `${Number(n.toFixed(1))} sats`
+}
+
+const formatTokenMcap = (item) => {
+  const usd = satsToUsd(item?.marketcap)
+  if (usd !== null) return formatMarketValue(usd)
+  const btc = Number(satoshiToBTC(Number(item?.marketcap) || 0))
+  return Number.isFinite(btc) ? `${btc.toFixed(4)} BTC` : '--'
+}
+
 onMounted(() => {
+  fetchBTCPrice()
   getLsit()
 })
 
@@ -668,116 +738,306 @@ onDeactivated(() => {
 </script>
 
 <style scoped lang="scss">
-// Main page container
 .trade-page {
   min-height: 100vh;
   overflow-x: hidden;
   overflow-y: auto;
   background-color: #ffffff;
-  padding-bottom: 80px;
+  padding-bottom: 100px;
 }
 
-// Content container with responsive width
 .trade-container {
   width: 100%;
   max-width: 1648px;
   margin: 0 auto;
-  padding: 20px 16px;
-
-  @media (min-width: 640px) {
-    padding: 24px 20px;
-  }
+  padding: 12px 16px 24px;
 
   @media (min-width: 768px) {
-    padding: 40px 32px;
-    max-width: 900px;
+    padding: 28px 32px;
+    max-width: 1120px;
   }
 
   @media (min-width: 1024px) {
-    max-width: 1648px;
+    max-width: 1280px;
   }
 }
 
-// Search Container
 .search-container {
   position: relative;
   width: 100%;
-  max-width: 100%;
+  margin-bottom: 12px;
 }
 
 .search-icon {
   position: absolute;
-  left: 16px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #9ca3af;
+  color: #98a2b3;
   pointer-events: none;
-  z-index: 10;
+  z-index: 2;
 }
 
 .search-input {
   width: 100%;
-  padding: 14px 16px 14px 48px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  font-size: 15px;
+  height: 44px;
+  padding: 0 16px 0 42px;
+  border: none;
+  border-radius: 999px;
+  font-size: 14px;
   outline: none;
-  transition: all 0.3s ease;
-  background-color: #ffffff;
-  color: #1f2937;
+  background: #f2f4f7;
+  color: #0f172a;
+  box-sizing: border-box;
 
   &::placeholder {
-    color: #9ca3af;
+    color: #98a2b3;
   }
 
   &:focus {
-    border-color: #f7931a;
-    box-shadow: 0 0 0 3px rgba(247, 147, 26, 0.1);
+    box-shadow: 0 0 0 2px rgba(54, 89, 223, 0.15);
   }
 }
 
-// Crypto List
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 14px 10px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: #eaf1ff;
+}
+
+.stats-bar__item {
+  text-align: center;
+
+  em {
+    display: block;
+    font-style: normal;
+    font-size: 11px;
+    color: #667085;
+  }
+
+  strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+}
+
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.list-head__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  span {
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #eef2f8;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.list-head__tag {
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: #f2f4f7;
+  color: #344054;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3659df;
+  }
+}
+
+.list-cols {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.85fr;
+  gap: 8px;
+  padding: 0 2px 8px;
+  color: #98a2b3;
+  font-size: 11px;
+
+  span:nth-child(2),
+  span:nth-child(3) {
+    text-align: right;
+  }
+}
+
+.token-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.token-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.85fr;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 2px;
+  border-bottom: 1px solid #f2f4f7;
+  cursor: pointer;
+
+  &:active {
+    background: #f8fafc;
+  }
+}
+
+.token-row__id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.token-row__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #eef2f8;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.token-row__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3659df;
+  background: #e8efff;
+}
+
+.token-row__meta {
+  min-width: 0;
+
+  strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  em {
+    display: block;
+    margin-top: 4px;
+    font-style: normal;
+    font-size: 11px;
+    color: #98a2b3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.token-row__price {
+  text-align: right;
+
+  strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  em {
+    display: block;
+    margin-top: 4px;
+    font-style: normal;
+    font-size: 11px;
+    color: #98a2b3;
+  }
+}
+
+.token-row__change {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.change-pill {
+  min-width: 68px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &.positive {
+    background: #e8f8ef;
+    color: #12b76a;
+  }
+
+  &.negative {
+    background: #fef3f2;
+    color: #f04438;
+  }
+
+  &.neutral {
+    background: #f2f4f7;
+    color: #667085;
+  }
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+// legacy desktop helpers keep below
 .crypto-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.textClass{
-  position: absolute;
-  top: 22px;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  // align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: #310D81;
-  font-size: 8px;
-}
-.textClass2{
-  position: absolute;
-  top: 20px;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  // align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: #310D81;
-  font-size: 8px;
-}
-.textClass3{
-  position: absolute;
-  top: 70px;
-  left: 19px;
-  width: 100%;
-  height: 100%;
-  color: #310D81;
-  font-size: 8px;
-}
-// Crypto Card
+
 .crypto-card {
   display: flex;
   align-items: center;

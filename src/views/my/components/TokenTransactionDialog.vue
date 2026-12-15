@@ -15,6 +15,7 @@
           <p>{{ _t18('my_55') }}</p>
         </div>
         <div v-else-if="transactions.length === 0" class="empty-state">
+          <img src="@/assets/imgs/payfi/empty-record.png" alt="" class="empty-state__img" />
           <p>{{ _t18('my_56') }}</p>
         </div>
         <template v-else>
@@ -516,9 +517,17 @@ defineExpose({ open, close })
 
 .empty-state {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 40px 0;
   color: #999;
+}
+
+.empty-state__img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  margin-bottom: 12px;
 }
 </style>

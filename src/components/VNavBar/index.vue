@@ -1,77 +1,45 @@
-
 <template>
-  <van-nav-bar
-    :border="false"
-    fixed
-    placeholder
-  >
+  <van-nav-bar :border="false" fixed placeholder>
     <template #title>
-      <div class="flex items-center justify-between">
-        <img
-          src="@/assets/imgs/logo-icon.png"
-          alt=""
-          class="w-[32px] h-[32px] mr-3"
-          @click="router.push('/')"
-        />
-        <!-- <van-search
-          :placeholder="_t18('header_11')"
-          background="transparent"
-          shape="round"
-          v-model="searchValue"
-          @search="onSearch"
-        /> -->
-        <!-- <img
-          src="@/assets/imgs/language.png"
-          alt=""
-          class="w-[16px] h-[16px] mx-3"
-        /> -->
-        <div class="flex items-center justify-between">
-          <el-dropdown trigger="click">
-          <div class="bg-black bg-opacity-40 w-[20px] h-[20px] flex justify-center items-center rounded-full mx-4 cursor-pointer">
-            <img
-              :src="langIcon"
-              alt=""
-              class="w-[20px] h-[20px]"
-            />
-          </div>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
-                v-for="v in settingStore.languageList"
-                :key="v.key"
-                @click="changeLanguage(v.key)"
-              >
-                <div class="flex items-center">
-                  <img
-                    :src="v.icon"
-                    alt=""
-                    class="w-[25px] h-[25px]"
-                  />
-                  <span class="ml-2">{{ v.name }}</span>
-                </div>
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <div class="btn-bg flex justify-center items-center h-[33px] cursor-pointer px-[10px] rounded-[100px]" @click="onWalletClick">
-          <span
-            class="c-white tracking-[2px] text-xs"
-            v-if="!useAddressCounter.userPrincipal"
-            >连接钱包</span
-          >
-          <span
-            class="c-white tracking-[2px] text-xs"
-            v-if="useAddressCounter.userPrincipal"
-            >{{ formatStringWithPlaceholder(walletAddres) }}</span
-          >
-          <!-- <img
-            src="@/assets/imgs/ysjt.png"
-            class="w-[16px] h-[16px]"
-            alt=""
-          /> -->
-        </div>
+      <div class="nav-bar">
+        <div class="nav-brand" @click="router.push('/')">
+          <img src="@/assets/home-v2/logo-p.png" alt="" class="nav-brand__logo" />
+          <span class="nav-brand__text">Pay Fi</span>
         </div>
 
+        <div class="nav-actions">
+          <el-dropdown trigger="click">
+            <button type="button" class="lang-btn" aria-label="language">
+              <img :src="langIcon" alt="" />
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item
+                  v-for="v in settingStore.languageList"
+                  :key="v.key"
+                  @click="changeLanguage(v.key)"
+                >
+                  <div class="flex items-center">
+                    <img :src="v.icon" alt="" class="w-[25px] h-[25px]" />
+                    <span class="ml-2">{{ v.name }}</span>
+                  </div>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+
+          <button class="wallet-chip" type="button" @click="onWalletClick">
+            <img class="wallet-chip__icon" src="@/assets/imgs/payfi/icon-wallet.png" alt="" />
+            <span v-if="!useAddressCounter.userPrincipal">{{ _t18('header_9') || '连接钱包' }}</span>
+            <span v-else>{{ formatStringWithPlaceholder(walletAddres) }}</span>
+            <img
+              v-if="!useAddressCounter.userPrincipal"
+              class="wallet-chip__arrow"
+              src="@/assets/imgs/payfi/icon-chevron-down.png"
+              alt=""
+            />
+          </button>
+        </div>
       </div>
     </template>
   </van-nav-bar>
@@ -97,7 +65,7 @@ import { useSettingStore } from '@/stores/setting.js'
 const useAddressCounter = useAddressCounterStore()
 
 import { useI18n } from 'vue-i18n'
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const router = useRouter()
 const walletDialogRef = ref()
@@ -121,31 +89,29 @@ const onSearch = () => {
 const walletAddres = computed(() => {
   return useAddressCounter.userPrincipal
 })
-// 监听 computed 的值
+
 watch(walletAddres, (newValue, oldValue) => {
   if (!newValue || newValue === oldValue) return
   location.reload()
 })
-//点击推出登录
+
 const LOGOOUT = async () => {
   const $t = _t18('header_6', { t })
   ElMessageBox.confirm($t, '', {
-    confirmButtonText: _t18('header_7', { t }), // 自定义确定按钮文字
-    cancelButtonText: _t18('header_8', { t }), // 自定义取消按钮文字
-    type: 'warning', // 提示框类型，可选（如 warning、success、info、error）
+    confirmButtonText: _t18('header_7', { t }),
+    cancelButtonText: _t18('header_8', { t }),
+    type: 'warning',
   })
     .then(() => {
       useAddressCounter.setLogoout()
     })
-    .catch(() => {
-      // catch error
-    })
+    .catch(() => {})
 }
 
-//点击登录
 const LOGO = async () => {
-  contractLogin()
+  walletDialogRef.value?.open()
 }
+
 const onWalletClick = () => {
   if (useAddressCounter.userPrincipal) {
     LOGOOUT()
@@ -153,11 +119,7 @@ const onWalletClick = () => {
   }
   LOGO()
 }
-// {
-//     lock: true,
-//     text: 'Loading',
-//     background: 'rgba(0, 0, 0, 0.7)',
-//   }
+
 onMounted(async () => {
   if (!useAddressCounter.userPrincipal) {
     const loadingInstance = ElLoading.service(createLoadingOptions({ fullscreen: true }))
@@ -172,35 +134,114 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 :deep(.van-nav-bar) {
-  background-color: #FFF;
-  // background-color: #00000047;
-  backdrop-filter: blur(0.2px);
+  background-color: #fff;
   z-index: 99;
+
+  .van-nav-bar__content {
+    height: 56px;
+  }
 
   .van-nav-bar__title {
     max-width: none;
-    width: 92%;
-  }
-
-  .van-icon {
-    color: #8486a7;
+    width: 100%;
+    margin: 0;
+    padding: 0 16px;
+    box-sizing: border-box;
   }
 }
 
-:deep(.van-search) {
-  padding: 0;
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
+  gap: 12px;
+}
 
-  .van-search__content {
-    background-color: #ecf1ff;
-    font-size: 12px;
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.nav-brand__logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.nav-brand__text {
+  font-size: 18px;
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.2px;
+}
+
+.nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lang-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid #eef1f6;
+  background: #fff;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
-  .van-field__control {
-    -webkit-appearance: none;
-    font-size: 12px;
-    font-weight: 400;
-    font-size: 12px;
-    color: #8486a7;
-  }
+}
+
+.wallet-chip {
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  border: none;
+  background: #f3f4f8;
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 160px;
+}
+
+.wallet-chip__icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.wallet-chip__arrow {
+  width: 10px;
+  height: 10px;
+  object-fit: contain;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.wallet-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

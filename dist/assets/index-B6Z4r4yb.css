@@ -1,0 +1,10 @@
+@charset "UTF-8";
+.btn[data-v-9dce06cf] {
+  font-size: 14px;
+  background: linear-gradient(80deg, #1cff9b 0%, #823ff5 100%);
+}
+.pctabatvtex[data-v-9dce06cf] {
+  background: linear-gradient(350.2572130918deg, #1cff9b 0%, #823ff5 100%) !important;
+  -webkit-background-clip: text !important; /* 关键点 */
+  -webkit-text-fill-color: transparent !important; /* 关键点 */
+}

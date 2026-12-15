@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="343" height="224" viewBox="0 0 343 224" preserveAspectRatio="xMidYMid slice" fill="none">
+<title>首屏轨道光点</title>
+  <defs>
+    <radialGradient id="v2-ho-glow" cx="172" cy="112" r="156" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e77ff" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#5ecbff" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#f2f6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="v2-ho-ring" x1="20" y1="30" x2="320" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3659df" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#5cc8ff" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#3659df" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="343" height="224" fill="url(#v2-ho-glow)"/>
+  <ellipse cx="172" cy="114" rx="154" ry="54" transform="rotate(-10 172 114)" stroke="url(#v2-ho-ring)" stroke-width="1" stroke-dasharray="4 5"/>
+  <ellipse cx="172" cy="114" rx="134" ry="42" transform="rotate(8 172 114)" stroke="#4e77ff" stroke-width="1" opacity="0.22"/>
+  <circle cx="38" cy="128" r="4" fill="#4e77ff" opacity="0.75">
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="2.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="308" cy="86" r="4" fill="#3ab7ff" opacity="0.85">
+    <animate attributeName="opacity" values="0.9;0.3;0.9" dur="3.2s" repeatCount="indefinite"/>
+  </circle>
+</svg>

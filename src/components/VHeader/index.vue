@@ -1,9 +1,15 @@
 <template>
-  <div :class="['header-wrap', isMobile ? 'header-wrap--mobile' : 'header-wrap--pc']">
+  <div
+    :class="[
+      'header-wrap',
+      isMobile ? 'header-wrap--mobile' : 'header-wrap--pc',
+      { 'is-menu-open': isMobile && drawerVisible },
+    ]"
+  >
     <div class="header-container">
-      <div class="logo-block">
+      <div class="logo-block" @click="router.push('/')">
         <img :src="logoIcon" alt="logo" class="logo-icon" />
-        <span class="logo-text">PayFi.Fun</span>
+        <span class="logo-text">Pay Fi</span>
       </div>
       <template v-if="!isMobile">
         <nav class="nav-block">
@@ -12,10 +18,6 @@
               @click="onClick(v)">
               <img :src="v.iconImg" alt="" class="nav-icon" />
               <span class="nav-text">{{ _t18(v.name) }}</span>
-            </li>
-            <li class="nav-item" @click="openLink">
-              <img src="@/assets/imgs/tabIcon6.png" alt="" class="nav-icon">
-              <span class="nav-text">{{ _t18('my_32') }}</span>
             </li>
           </ul>
         </nav>
@@ -38,14 +40,23 @@
             </template>
           </el-dropdown>
           <div class="wallet-btn" @click="onWalletClick">
-            <span v-if="!useAddressCounter.userPrincipal">{{ _t18('header_connect') || 'Connect Wallet'
-              }}</span>
+            <span v-if="!useAddressCounter.userPrincipal">{{ _t18('header_9') }}</span>
             <span v-else>{{ formatStringWithPlaceholder(walletAddres) }}</span>
           </div>
         </template>
         <template v-else>
-          <button class="menu-toggle menu-toggle--mobile" @click="drawerVisible = !drawerVisible">
-            <img :src="drawerVisible ? closeIcon : menuIcon" alt="menu" />
+          <button class="launch-btn" type="button" @click="router.push('/trade')">
+            {{ _t18('home_73') }}
+          </button>
+          <button
+            class="menu-toggle menu-toggle--mobile"
+            :class="{ 'menu-toggle--open': drawerVisible }"
+            type="button"
+            aria-label="menu"
+            @click="drawerVisible = !drawerVisible"
+          >
+            <span class="menu-toggle__bar" />
+            <span class="menu-toggle__bar" />
           </button>
         </template>
       </div>
@@ -53,37 +64,20 @@
   </div>
   <!-- 遮罩层 + 菜单 -->
   <transition name="fade">
-    <div v-if="drawerVisible" class="fixed inset-0 z-90">
-      <!-- 点击遮罩关闭 -->
-      <div class="absolute inset-0 bg-black bg-opacity-0.2" @click="drawerVisible = false"></div>
-
-      <!-- 菜单容器 -->
-      <div class="absolute right-0 top-[76px] menu-list" :class="{ 'menu-list--open': drawerVisible }">
-        <transition-group
-          tag="ul"
-          class="flex flex-col"
-          name="accordion"
-          appear
-        >
+    <div v-if="drawerVisible" class="menu-overlay">
+      <div class="menu-overlay__mask" @click="drawerVisible = false"></div>
+      <div class="menu-list" :class="{ 'menu-list--open': drawerVisible }">
+        <transition-group tag="ul" class="menu-list__ul" name="accordion" appear>
           <li
-            v-for="(v, index) in navList"
+            v-for="(v, index) in mobileMenuList"
             :key="v.key"
-            class="cursor-pointer py-2 hover:bg-white/10"
+            class="menu-list__item"
             :style="getAccordionDelay(index)"
-            @click="onClick(v)"
+            @click="onMobileMenuClick(v)"
           >
-            <img :src="v.iconImg" alt="" class="menu-icon w-20px h-20px" />
-            <span class="text-#19363f menu-txte">{{ _t18(v.name) }}</span>
-          </li>
-          <li
-            key="extra-link"
-            class="cursor-pointer py-2 hover:bg-white/10"
-            :style="getAccordionDelay(navList.length)"
-          >
-            <v-svg name="menu-1" width="18" height="18" fill="white" class="menu-icon" />
-            <span class="text-white menu-txte">
-              <a class="c-white" href="https://bkbtc.btcfirwa.fun/#/">{{ _t18('my_32') }}</a>
-            </span>
+            <img :src="v.iconImg" alt="" class="menu-icon" />
+            <span class="menu-txte">{{ _t18(v.name) }}</span>
+            <span class="menu-chevron" aria-hidden="true" />
           </li>
         </transition-group>
       </div>
@@ -115,23 +109,23 @@ defineOptions({
 import { ref, onMounted, watch, computed, nextTick } from 'vue'
 import useWeb3 from '@/hooks/useWeb3.js'
 import { useI18n } from 'vue-i18n'
-import { Fold } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
-import VSvg from '@/components/VSvg/index.vue'
 import { useAddressCounterStore } from '@/stores/user.js'
 import { ElMessageBox, ElLoading } from 'element-plus'
 import { _t18 } from '@/utils/public.js'
 import { useSettingStore } from '@/stores/setting.js'
 import { useScreen } from '@/hooks/useScreen'
 import { useLoadingOverlay } from '@/hooks/useLoadingOverlay.js'
-import logoIcon from '@/assets/imgs/logo-icon.png'
-import closeIcon from '@/assets/imgs/close.png'
-import menuIcon from '@/assets/imgs/menus.png'
-import tabIcon1 from '@/assets/imgs/hometaba1.png'
-import tabIcon2 from '@/assets/imgs/hometaba2.png'
-import tabIcon3 from '@/assets/imgs/hometaba3.png'
-import tabIcon4 from '@/assets/imgs/hometaba4.png'
-import tabIcon5 from '@/assets/imgs/hometaba5.png'
+import logoIcon from '@/assets/home-v2/logo-p.png'
+import tabIcon1 from '@/assets/imgs/payfi/tab/tab-market.png'
+import tabIcon3 from '@/assets/imgs/payfi/tab/tab-liquidity.png'
+import tabIcon4 from '@/assets/imgs/payfi/tab/tab-launch.png'
+import tabIcon5 from '@/assets/imgs/payfi/tab/tab-my.png'
+import menuSwapIcon from '@/assets/imgs/payfi/menu-swap.svg'
+import menuRocketIcon from '@/assets/imgs/payfi/Icon_14@2x.png'
+import menuLiquidityIcon from '@/assets/imgs/payfi/Icon_15@2x.png'
+import menuEcoIcon from '@/assets/imgs/payfi/Icon_17@2x.png'
+import menuFaqIcon from '@/assets/imgs/payfi/Icon_18@2x.png'
 
 const useAddressCounter = useAddressCounterStore()
 const router = useRouter()
@@ -163,17 +157,17 @@ const navList = computed(() => {
   return [
     {
       key: '1',
-      name: 'header_1', //交易
+      name: 'home_144', //行情
       iconSvg: 'menu-1',
       iconImg: tabIcon1,
       path: '/trade',
     },
     {
       key: '2',
-      name: 'header_2', //划转
-      iconSvg: 'menu-2',
-      iconImg: tabIcon2,
-      path: '/shineUpon',
+      name: 'header_4', //发币
+      iconSvg: 'menu-4',
+      iconImg: tabIcon4,
+      path: '/coinIssuance',
     },
     {
       key: '3',
@@ -184,13 +178,6 @@ const navList = computed(() => {
     },
     {
       key: '4',
-      name: 'my_20', //创建
-      iconSvg: 'menu-4',
-      iconImg: tabIcon4,
-      path: '/coinIssuance',
-    },
-    {
-      key: '5',
       name: 'my_19', //我的
       iconSvg: 'menu-5',
       iconImg: tabIcon5,
@@ -199,7 +186,38 @@ const navList = computed(() => {
   ]
 })
 
-const navIconColor = computed(() => (isMobile.value ? '#FFFFFF' : '#1D4E63'))
+const mobileMenuList = computed(() => [
+  {
+    key: 'trade',
+    name: 'header_menu_1', // 行情与交易
+    iconImg: menuSwapIcon,
+    path: '/trade',
+  },
+  {
+    key: 'issue',
+    name: 'header_menu_2', // 发行代币
+    iconImg: menuRocketIcon,
+    path: '/coinIssuance',
+  },
+  {
+    key: 'liquidity',
+    name: 'header_menu_3', // 流动性管理
+    iconImg: menuLiquidityIcon,
+    path: '/fluidity',
+  },
+  {
+    key: 'eco',
+    name: 'header_menu_4', // 生态全景
+    iconImg: menuEcoIcon,
+    action: 'eco',
+  },
+  {
+    key: 'faq',
+    name: 'home_68', // 常见问题
+    iconImg: menuFaqIcon,
+    action: 'faq',
+  },
+])
 
 const onClick = (item) => {
   drawerVisible.value = false
@@ -207,8 +225,31 @@ const onClick = (item) => {
   navKey.value = item.key
   router.push(item.path)
 }
-const openLink = () => {
-  window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
+const scrollOnHome = (elementId) => {
+  drawerVisible.value = false
+  const scrollToTarget = () => {
+    document.getElementById(elementId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  if (router.currentRoute.value.path === '/') {
+    scrollToTarget()
+    return
+  }
+  router.push('/').then(() => {
+    requestAnimationFrame(() => {
+      setTimeout(scrollToTarget, 80)
+    })
+  })
+}
+const onMobileMenuClick = (item) => {
+  if (item.action === 'eco') {
+    scrollOnHome('home-features')
+    return
+  }
+  if (item.action === 'faq') {
+    scrollOnHome('faq')
+    return
+  }
+  onClick(item)
 }
 //点击推出登录
 const LOGOOUT = async () => {
@@ -295,7 +336,12 @@ onMounted(async () => {
 
 .header-wrap--mobile {
   background: #ffffff;
-  box-shadow: 0 14px 28px rgba(13, 39, 58, 0.08);
+  box-shadow: none;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.06);
+}
+
+.header-wrap--mobile.is-menu-open {
+  border-bottom-color: transparent;
 }
 
 .header-wrap--pc {
@@ -320,22 +366,38 @@ onMounted(async () => {
 .logo-block {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
+  cursor: pointer;
 }
 
 .header-wrap--mobile .logo-text {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .logo-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
 }
 
 .logo-text {
-  font-size: 18px;
-  font-weight: 600;
-  color: #19363f;
+  font-size: 20px;
+  font-weight: 700;
+  color: #101828;
+  letter-spacing: -0.02em;
+}
+
+.launch-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: #3659df;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(54, 89, 223, 0.28);
 }
 
 .nav-block {
@@ -355,10 +417,10 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border-radius: 18px;
-  color: #1d4e63;
-  font-size: 15px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: #475467;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -366,8 +428,9 @@ onMounted(async () => {
 
 .nav-item:hover,
 .nav-item--active {
-  background: rgba(25, 83, 103, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(25, 83, 103, 0.18);
+  background: #eef2f8;
+  box-shadow: none;
+  color: #0f172a;
 }
 
 .nav-icon {
@@ -384,7 +447,11 @@ onMounted(async () => {
 .action-block {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
+}
+
+.header-wrap--mobile .action-block {
+  gap: 8px;
 }
 
 .lang-switch {
@@ -423,7 +490,7 @@ onMounted(async () => {
   height: 42px;
   padding: 0 26px;
   border-radius: 21px;
-  background: linear-gradient(95deg, #123e53 0%, #1a5f75 100%);
+  background: linear-gradient(120deg, #3659df 0%, #4e77ff 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -431,119 +498,171 @@ onMounted(async () => {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 14px 28px rgba(18, 62, 83, 0.3);
+  box-shadow: 0 14px 28px rgba(54, 89, 223, 0.3);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wallet-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(18, 62, 83, 0.36);
+  box-shadow: 0 18px 40px rgba(54, 89, 223, 0.36);
 }
 
 .menu-toggle {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: none;
   background: transparent;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   padding: 0;
   cursor: pointer;
+  position: relative;
 }
 
 .menu-toggle--mobile {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: rgba(25, 54, 63, 0.08);
-  border: 1px solid rgba(25, 54, 63, 0.08);
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.2s ease;
 }
 
-.menu-toggle img {
-  width: 100%;
-  height: 100%;
+.menu-toggle__bar {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: #101828;
+  transition: transform 0.22s ease, opacity 0.22s ease, width 0.22s ease;
 }
 
-.menu-toggle--mobile img {
-  width: 100%;
-  height: 100%;
+.menu-toggle--open {
+  background: rgba(16, 24, 40, 0.06);
 }
 
-.btn {
-  box-shadow: inset 0 -2px 12px 0 rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+.menu-toggle--open .menu-toggle__bar:first-child {
+  transform: translateY(4px) rotate(45deg);
 }
 
-.menus {
-  width: 44px;
-  height: 44px;
+.menu-toggle--open .menu-toggle__bar:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+
+.menu-overlay__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 24, 40, 0.12);
 }
 
 .menu-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 76px;
   width: 100%;
-  border-radius: 8px;
-  background: #FFF;
-  backdrop-filter: blur(2px);
-  color: #19363f;
+  margin: 0;
+  border-radius: 0;
+  /* 与顶部导航同色 */
+  background: #ffffff;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.06);
+  color: #101828;
   --menu-item-delay: 0ms;
-
-  li {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    border-bottom: 1px solid #dae8ff4d;
-    padding: 15px 0;
-    color: #19363f;
-    transition: opacity 0.28s ease, transform 0.28s ease;
-
-    &:last-child {
-      border-bottom: none;
-    }
-
-    .menu-icon {
-      justify-self: end;
-      padding-right: 4px;
-    }
-
-    .menu-txte {
-      padding-left: 4px;
-      font-size: 16px;
-    }
-  }
+  overflow: hidden;
 }
 
-.menu-list {
-  li {
-    .menu-icon {
-      opacity: 0;
-      transform: translate(-26px, 14px) scale(0.86);
-      transition: opacity 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
-      transition-delay: calc(var(--menu-item-delay));
-    }
+.menu-list__ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 0 8px;
+  list-style: none;
+}
 
-    .menu-txte {
-      opacity: 0;
-      transform: translate(26px, 14px) scale(0.9);
-      transition: opacity 0.42s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
-      transition-delay: calc(var(--menu-item-delay) + 60ms);
-    }
-  }
+.menu-list__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.06);
+  color: #101828;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.menu-list__item:last-child {
+  border-bottom: none;
+}
+
+.menu-list__item:active {
+  background: rgba(54, 89, 223, 0.04);
+}
+
+.menu-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity 0.36s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: calc(var(--menu-item-delay));
+}
+
+.menu-txte {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #101828;
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 0.38s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: calc(var(--menu-item-delay) + 40ms);
+}
+
+.menu-chevron {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-right: 1.5px solid #98a2b3;
+  border-bottom: 1.5px solid #98a2b3;
+  transform: rotate(-45deg) translateX(-4px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  transition-delay: calc(var(--menu-item-delay) + 80ms);
 }
 
 .menu-list--open {
-  li {
-    .menu-icon {
-      opacity: 1;
-      transform: translate(0, 0) scale(1);
-      transition-delay: calc(var(--menu-item-delay) + 90ms);
-    }
+  .menu-icon,
+  .menu-txte,
+  .menu-chevron {
+    opacity: 1;
+    transform: none;
+  }
 
-    .menu-txte {
-      opacity: 1;
-      transform: translate(0, 0) scale(1);
-      transition-delay: calc(var(--menu-item-delay) + 140ms);
-    }
+  .menu-chevron {
+    transform: rotate(-45deg);
+  }
+
+  .menu-icon {
+    transition-delay: calc(var(--menu-item-delay) + 60ms);
+  }
+
+  .menu-txte {
+    transition-delay: calc(var(--menu-item-delay) + 100ms);
+  }
+
+  .menu-chevron {
+    transition-delay: calc(var(--menu-item-delay) + 140ms);
   }
 }
 

@@ -1,0 +1,150 @@
+@charset "UTF-8";
+.hesdbg[data-v-e377c07c] {
+  background-image: url(./bg2a-DSOhe9Tg.png);
+  background-size: 100% 100%;
+}
+
+/* 针对 Element Plus 输入框的 placeholder 进行优化 */
+[data-v-e377c07c] .el-input__inner::placeholder {
+  font-size: 12px; /* 适当减小字号 */
+  overflow: visible;
+}
+
+/* 或者如果 input 宽度太小，强制不换行并显示省略号 */
+[data-v-e377c07c] .el-input__inner {
+  padding-right: 0px; /* 减少内边距 */
+}
+[data-v-e377c07c] .el-input__wrapper {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+[data-v-e377c07c] .el-select__placeholder {
+  color: #121212 !important;
+  font-weight: bold;
+  font-size: 16px;
+}
+[data-v-e377c07c] .el-input__inner {
+  color: #FFFFFF !important;
+  text-align: center;
+  font-weight: bold;
+}
+[data-v-e377c07c] .el-select__wrapper {
+  background: transparent !important;
+  color: #121212 !important;
+  box-shadow: none;
+}
+[data-v-e377c07c] .el-icon {
+  font-size: 16px;
+  color: #121212 !important;
+}
+.fromInputCick[data-v-e377c07c] .el-input__inner {
+  color: #121212 !important;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+}
+.curIdx1Cick[data-v-e377c07c] .el-select__wrapper {
+  background: transparent !important;
+  color: #FFF !important;
+  box-shadow: none;
+}
+.curIdx1Cick[data-v-e377c07c] .el-select__placeholder {
+  color: #FFF !important;
+  font-weight: bold;
+  font-size: 16px;
+}
+.curIdx1Cick[data-v-e377c07c] .el-icon {
+  font-size: 16px;
+  color: #FFF !important;
+}
+.token-popup[data-v-e377c07c] {
+  padding: 24px 0;
+}
+.token-popup__header[data-v-e377c07c] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 16px;
+}
+.token-popup__action[data-v-e377c07c] {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.token-popup__action--cancel[data-v-e377c07c] {
+  color: #94a3b8;
+}
+.token-popup__action--confirm[data-v-e377c07c] {
+  color: #1c60fd;
+}
+.token-popup__search[data-v-e377c07c] {
+  flex: 1;
+  background: #f3f4f6;
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+.token-popup__search-input[data-v-e377c07c] {
+  width: 100%;
+  height: 30px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+}
+.token-popup__body[data-v-e377c07c] {
+  max-height: calc(100% - 70px);
+  overflow-y: auto;
+  padding: 0 20px 16px;
+}
+.token-popup__item[data-v-e377c07c] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.token-popup__item[data-v-e377c07c]:hover,
+.token-popup__item.active[data-v-e377c07c] {
+  background: #f1f5ff;
+}
+.token-popup__avatar[data-v-e377c07c] {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.token-popup__info[data-v-e377c07c] {
+  margin-left: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.token-popup__name[data-v-e377c07c] {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.token-popup__symbol[data-v-e377c07c] {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.token-popup__lp-amount[data-v-e377c07c] {
+  font-size: 14px;
+  color: #0f172a;
+  font-weight: 400;
+}
+.token-popup__empty[data-v-e377c07c] {
+  text-align: center;
+  color: #94a3b8;
+  margin-top: 60px;
+}
+.btn-bgcs[data-v-e377c07c] {
+  background-color: #fff;
+  color: #7D41FF !important;
+  font-weight: 600;
+}

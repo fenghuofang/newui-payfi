@@ -1,95 +1,93 @@
 <template>
-  <div class="h-[100vh] overflow-auto bg-#FFF">
-    <VNavBack
-      v-if="isMobile"
-      :title="gettokenInfo.tokenInfo.name"
-    />
+  <div class="complete-page">
+    <VNavBack v-if="isMobile" :title="gettokenInfo.tokenInfo.name" />
     <VMenu v-else />
-    <div class="w-[92%] md:w-[75%] md:max-w-[1200px] mt-[20px] mx-auto pb-[30px] pt-70px">
-      <div
-        v-if="!isMobile"
-        class="flex items-center mb-5"
-      >
-        <el-page-header
-          @back="router.back()"
-          :title="_t18('trade_34')"
-        ></el-page-header>
-      </div>
-      <div class=" p-[16px] rounded-[12px]  flex flex-col items-center">
-        <span class="text-18px font-bold c-[#111111]">{{ _t18('coinIssuance_49') }} </span>
-        <img
-          src="@/assets/imgs/huojian.png"
-          alt=""
-          class="w-[188px] h-[188px] my-[16px]"
-        />
-        <span class="text-13px c-#60646E">{{ _t18('coinIssuance_50') }}</span>
-        <div class="ceragb bg-white p-[16px] h-[113px] rounded-[12px] w-full p-[16px] flex flex-col   mt-[41px]">
-          <span class="text-14px font-bold c-[#111827]">{{ _t18('coinIssuance_51') }}</span>
-          <span class="c-#111827 bg-#F7F9FA px-24px py-10px rounded-[99px] mt-8px">{{ myObject }}</span>
-        </div>
+
+    <div class="complete-body">
+      <div v-if="!isMobile" class="page-header">
+        <el-page-header @back="router.back()" :title="_t18('trade_34')" />
       </div>
 
-      <div class="ceragb bg-white p-[16px] rounded-[12px] mt-[16px]">
-        <div class="flex items-center justify-between ">
-          <span class="text-14px font-bold c-[#111827]">{{ _t18('coinIssuance_52') }}</span>
-        </div>
-        <div class="flex justify-between mt-11px">
-          <span class="text-12px c-[#111827]">{{ _t18('coinIssuance_53') }}</span>
-          <span class="text-14px c-[#111827]">100%</span>
-        </div>
-        <p class="text-12px c-#111827 mt-14px bg-#F7F9FA px-12px py-10px rounded-[99px]">{{ satoshiToBTC(0.8 * Number(gettokenInfo.tokenInfo.max_supply)) }} {{ gettokenInfo.tokenInfo.name }}已分发给{{ Number(gettokenInfo.holderCount) }}位参与者</p>
-        <van-divider :style="{ borderColor: '#F3F3F3' }" class="mt-24px" />
-        <div class="mt-24px flex ">
-          <div class="flex-1 flex items-center  h-[84px] rounded-[24px] bg-#F6F8FE pl-8px">
-            <img src="@/assets/imgs/launching1.png" class="w-[48px] h-[48px]" alt="">
-            <div class="ml-8px flex flex-col">
-              <span class="text-14px font-bold c-[#111827]">{{ icrc1_total }}</span>
-            <span class="text-12px c-#111827">{{ _t18('coinIssuance_54') }}</span>
+      <section class="hero-card">
+        <div class="hero-card__top">
+          <div class="hero-card__identity">
+            <img
+              v-if="gettokenInfo.tokenInfo?.iconUrl?.[0]"
+              :src="gettokenInfo.tokenInfo.iconUrl[0]"
+              alt=""
+            />
+            <div v-else class="hero-card__avatar">
+              {{ (gettokenInfo.tokenInfo.name || '?').slice(0, 1) }}
+            </div>
+            <div>
+              <h3>{{ gettokenInfo.tokenInfo.name }}</h3>
+              <p>{{ _t18('coinIssuance_3') }}</p>
             </div>
           </div>
-          <div class="flex-1 flex items-center  h-[84px] rounded-[24px] ml-[15px] bg-#F6F8FE pl-8px">
-            <img src="@/assets/imgs/launching2.png" class="w-[48px] h-[48px]" alt="">
-            <div class="ml-8px flex flex-col">
-              <span class="text-14px font-bold c-[#111827]">{{ Number(gettokenInfo.holderCount) }}</span>
-            <span class="text-12px c-#111827">{{ _t18('coinIssuance_57') }}</span>
-            </div>
-          </div>
+          <span class="hero-card__status">{{ isZh ? '已完成' : _t18('coinIssuance_49') }}</span>
         </div>
-        <div class="mt-19px flex">
-          <div class="flex-1 flex items-center  h-[84px] rounded-[24px] bg-#F6F8FE pl-8px">
-            <img src="@/assets/imgs/launching1.png" class="w-[48px] h-[48px]" alt="">
-            <div class="ml-8px flex flex-col">
-              <span class="text-14px font-bold c-[#111827]">{{ getSixDecimalPlaces(gettokenInfo.price) }} SATS</span>
-            <span class="text-12px c-#111827">{{ _t18('coinIssuance_58') }}</span>
-            </div>
-          </div>
-          <div class="flex-1 flex items-center  h-[84px] rounded-[24px] ml-[15px] bg-#F6F8FE pl-8px">
-            <img src="@/assets/imgs/launching2.png" class="w-[48px] h-[48px]" alt="">
-            <div class="ml-8px flex flex-col">
-              <span class="text-14px font-bold c-[#111827]">{{ satoshiToBTC(Number(gettokenInfo.marketcap)) }}</span>
-              <span class="text-12px c-#111827">{{ _t18('trade_3') }}</span>
-            </div>
-          </div>
+
+        <div class="hero-card__progress-label">{{ isZh ? '最终发行进度' : _t18('coinIssuance_53') }}</div>
+        <div class="hero-card__percent">100%</div>
+        <div class="hero-card__bar">
+          <i style="width: 100%" />
         </div>
-      </div>
-      <div class="ceragb bg-white p-[16px] rounded-[12px] mt-[16px]">
-        <div class="flex items-center justify-between">
-          <span class="text-14px font-bold c-[#111827]">{{ _t18('coinIssuance_59') }}</span>  
+        <div class="hero-card__meta">
+          <span>{{ isZh ? '已分发给社区成员' : _t18('coinIssuance_50') }}</span>
+          <strong>
+            {{ satoshiToBTC(0.8 * Number(gettokenInfo.tokenInfo.max_supply || 0)) }}
+            {{ gettokenInfo.tokenInfo.symbol || gettokenInfo.tokenInfo.name }}
+          </strong>
         </div>
-        <p class="text-12px c-#777777 mt-25px">{{ _t18('coinIssuance_60') }}</p>
+      </section>
+
+      <section class="stat-grid">
+        <div>
+          <span>{{ _t18('coinIssuance_54') }}</span>
+          <strong>{{ icrc1_total }}</strong>
+        </div>
+        <div>
+          <span>{{ _t18('coinIssuance_57') }}</span>
+          <strong>{{ Number(gettokenInfo.holderCount) }}</strong>
+        </div>
+        <div>
+          <span>{{ _t18('coinIssuance_58') }}</span>
+          <strong>{{ getSixDecimalPlaces(gettokenInfo.price) }} SATS</strong>
+        </div>
+      </section>
+
+      <section class="summary-card">
+        <h4>{{ _t18('coinIssuance_52') }}</h4>
+        <div class="summary-card__row">
+          <span>{{ _t18('coinIssuance_51') }}</span>
+          <strong>{{ myObject }}</strong>
+        </div>
+        <div class="summary-card__row">
+          <span>{{ _t18('trade_3') }}</span>
+          <strong>{{ satoshiToBTC(Number(gettokenInfo.marketcap)) }}</strong>
+        </div>
+        <p class="summary-card__note">
+          {{ satoshiToBTC(0.8 * Number(gettokenInfo.tokenInfo.max_supply || 0)) }}
+          {{ gettokenInfo.tokenInfo.name }}{{ _t18('coinIssuance_55') }}{{ Number(gettokenInfo.holderCount) }}{{ _t18('coinIssuance_56') }}
+        </p>
+      </section>
+
+      <div class="tip-box">
+        <img src="@/assets/imgs/payfi/icon-info.png" alt="" />
+        <span>{{ _t18('coinIssuance_60') }}</span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import VNavBack from '@/components/VNavBack/index.vue'
 import VMenu from '@/components/VMenu/index.vue'
 import { useScreen } from '@/hooks/useScreen.js'
 import { useRouter, useRoute } from 'vue-router'
 import useWeb3 from '@/hooks/useWeb3.js'
-const { formatStringWithPlaceholder, satoshiToBTC, btcToSatoshi, ModelContract, getSixDecimalPlaces } = useWeb3()
+const { satoshiToBTC, ModelContract, getSixDecimalPlaces } = useWeb3()
 import { Principal } from '@dfinity/principal'
 import { ElMessage } from 'element-plus'
 const { isMobile } = useScreen()
@@ -97,32 +95,32 @@ const router = useRouter()
 const route = useRoute()
 import { _t18 } from '@/utils/public.js'
 import { useI18n } from 'vue-i18n'
-const { t, locale } = useI18n()
+const { locale } = useI18n()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 
-// 获取并解析对象
 const myObject = route.query.id || {}
-// 将字符串还原为 Principal 对象
 const canisterId = Principal.fromText(myObject)
 const icrc1_total = route.query.icrc1_total || 0
 const gettokenInfo = ref({
   price: 0,
+  holderCount: 0,
+  marketcap: 0,
   tokenInfo: {
     name: '',
+    symbol: '',
     collateral: '',
     marketcap: '',
+    max_supply: 0,
+    iconUrl: [],
   },
 })
+
 const getDetails = async () => {
   let ModelContractActor = await ModelContract()
-  // const principal = Principal.fromText(useAddressCounter.userPrincipal);
   let Result = await ModelContractActor.getTokenInfoExtendedByCID({ cid: canisterId })
   gettokenInfo.value = Result[0]
-  if (Result) {
-  } else {
-    ElMessage({
-      message: Result.err,
-      type: 'warning',
-    })
+  if (!Result) {
+    ElMessage({ message: Result.err, type: 'warning' })
   }
 }
 onMounted(() => {
@@ -131,28 +129,220 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-:deep(.el-divider--vertical) {
-  display: none;
+.complete-page {
+  min-height: 100vh;
+  background: #fff;
+  overflow: auto;
 }
-.card-bg1 {
-  background: url('@/assets/imgs/card-bg1.png') 0 0 / 100% 100% no-repeat;
+
+.complete-body {
+  width: 92%;
+  max-width: 1200px;
+  margin: 20px auto 30px;
+  padding-top: 70px;
+
+  @media (min-width: 768px) {
+    width: 75%;
+  }
 }
-.card-bg2 {
-  background: url('@/assets/imgs/card-bg2.png') 0 0 / 100% 100% no-repeat;
+
+.page-header {
+  margin-bottom: 20px;
 }
-.card-bg3 {
-  background: url('@/assets/imgs/card-bg3.png') 0 0 / 100% 100% no-repeat;
+
+.hero-card {
+  border-radius: 18px;
+  border: 1px solid #eef1f6;
+  background: #f7f9ff;
+  padding: 16px;
 }
-.card-bg4 {
-  background: url('@/assets/imgs/card-bg4.png') 0 0 / 100% 100% no-repeat;
+
+.hero-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
 }
-.text-lg {
-  background: linear-gradient(90deg, #779fff 0%, #a9c0ff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+
+.hero-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  img,
+  .hero-card__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #8e8e93;
+  }
 }
-.ceragb{
-  box-shadow: 0px 4px 20px -6px rgba(0,0,0,0.06), 0px 0px 0px 1px rgba(0,0,0,0.03);
+
+.hero-card__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef3ff;
+  color: #3b5ded;
+  font-weight: 700;
 }
+
+.hero-card__status {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8f8ef;
+  color: #12b76a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-card__progress-label {
+  font-size: 13px;
+  color: #8e8e93;
+}
+
+.hero-card__percent {
+  margin-top: 6px;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.hero-card__bar {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 999px;
+  background: #e6f6ed;
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    background: #12b76a;
+    border-radius: inherit;
+  }
+}
+
+.hero-card__meta {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #8e8e93;
+
+  strong {
+    color: #111;
+  }
+}
+
+.stat-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 16px;
+  background: #f7f8fc;
+  padding: 14px 8px;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    position: relative;
+
+    span {
+      font-size: 11px;
+      color: #8e8e93;
+    }
+
+    strong {
+      font-size: 14px;
+      color: #111;
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 1px;
+      background: #e5e7eb;
+    }
+  }
+}
+
+.summary-card {
+  margin-top: 14px;
+  border-radius: 16px;
+  border: 1px solid #eef1f6;
+  padding: 16px;
+
+  h4 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+.summary-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #8e8e93;
+
+  strong {
+    color: #111;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-all;
+  }
+}
+
+.summary-card__note {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f8fc;
+  font-size: 12px;
+  color: #111;
+  line-height: 1.5;
+}
+
+.tip-box {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #5b6cff;
+  font-size: 12px;
+  line-height: 1.5;
+
+  img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    filter: brightness(0) saturate(100%) invert(42%) sepia(78%) saturate(1846%) hue-rotate(214deg) brightness(97%) contrast(92%);
+  }
+}
+
 </style>

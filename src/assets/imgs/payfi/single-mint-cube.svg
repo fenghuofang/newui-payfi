@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="110" viewBox="0 0 120 110" fill="none">
+  <defs>
+    <linearGradient id="smc-ring" x1="10" y1="20" x2="110" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5cc8ff" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#4e77ff" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="smc-top" x1="42" y1="28" x2="78" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d9e8ff"/>
+      <stop offset="100%" stop-color="#7eb0ff"/>
+    </linearGradient>
+    <linearGradient id="smc-l" x1="42" y1="48" x2="60" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#527bff"/>
+      <stop offset="100%" stop-color="#223eb8"/>
+    </linearGradient>
+    <linearGradient id="smc-r" x1="60" y1="48" x2="78" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#84d6ff"/>
+      <stop offset="100%" stop-color="#3c61e8"/>
+    </linearGradient>
+    <radialGradient id="smc-glow" cx="60" cy="58" r="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e77ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#12182b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="58" r="48" fill="url(#smc-glow)"/>
+  <ellipse cx="60" cy="62" rx="46" ry="18" transform="rotate(-12 60 62)" stroke="url(#smc-ring)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <ellipse cx="60" cy="62" rx="38" ry="14" transform="rotate(14 60 62)" stroke="#7aa2ff" stroke-width="1" opacity="0.35"/>
+  <circle cx="22" cy="48" r="2" fill="#7dd3fc" opacity="0.8"/>
+  <circle cx="98" cy="70" r="2.2" fill="#93c5fd" opacity="0.75"/>
+  <circle cx="88" cy="36" r="1.6" fill="#ffffff" opacity="0.7"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3.6s" repeatCount="indefinite"/>
+    <path d="M60 30L78 42L60 54L42 42Z" fill="url(#smc-top)" stroke="#dbeafe" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M42 44L58 55V78L42 67Z" fill="url(#smc-l)" stroke="#3b5ded" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M78 44L62 55V78L78 67Z" fill="url(#smc-r)" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M60 54V78M42 43L60 54L78 43" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.55"/>
+    <path d="M60 22L63.2 28.6L70 29.2L64.8 33.8L66.4 40.4L60 36.8L53.6 40.4L55.2 33.8L50 29.2L56.8 28.6Z" fill="#ffffff" opacity="0.95"/>
+  </g>
+</svg>

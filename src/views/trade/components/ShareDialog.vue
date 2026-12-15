@@ -1,76 +1,144 @@
-<!--
- * @Author: pq yxqxq79@gmail.com
- * @Date: 2025-08-01 10:18:46
- * @LastEditors: pq yxqxq79@gmail.com
- * @LastEditTime: 2025-08-01 16:17:49
- * @FilePath: \order2-h5d:\小花\lv-pay-fi-fun\src\views\trade\components\ShareDialog.vue
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
 <template>
   <van-popup
     v-model:show="show"
-    closeable
     round
+    position="bottom"
+    closeable
+    :close-on-click-overlay="true"
+    :style="{ maxWidth: '480px', margin: '0 auto' }"
   >
-    <div class="dialog-bg flex flex-col items-center w-[335px] py-[40px] px-[20px]">
-      <span class="text-lg">{{ _t18('trade_36') }}</span>
-      <span class="text-sm mt-6">>{{ _t18('trade_37') }}</span>
-      <div class="mt-4 rounded-[16px] bg-[#ECF1FF] h-[56px] w-full flex items-center justify-between px-[16px]">
-        <span class="c-[#333]">{{ link }} </span>
-        <el-icon
-          color="#333"
-          class="ml-2"
-          @click="CopyClick"
-          ><CopyDocument
-        /></el-icon>
+    <div class="share-sheet">
+      <div class="share-sheet__handle" />
+      <h3>{{ _t18('trade_36') }}</h3>
+      <p>
+        {{
+          isZh
+            ? `邀请好友一起查看 ${tokenLabel} 行情与流动性`
+            : _t18('trade_37')
+        }}
+      </p>
+
+      <div class="share-sheet__qr">
+        <QrCode v-if="link" :value="link" :size="168" />
       </div>
-      <div
-        class="w-full h-[56px] mt-[30px] text-center lh-[56px] btn-bg rounded-[16px] btn-bg cursor-pointer"
-        @click="CopyClick"
-      >
-        {{ _t18('trade_38') }}
-      </div>
+
+      <div class="share-sheet__link">{{ link }}</div>
+
+      <button type="button" class="share-sheet__btn" @click="CopyClick">
+        <el-icon><CopyDocument /></el-icon>
+        {{ isZh ? '复制链接' : _t18('trade_38') }}
+      </button>
     </div>
   </van-popup>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, inject } from 'vue'
 import { CopyDocument } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import useClipboard from 'vue-clipboard3'
-const { toClipboard } = useClipboard()
+import QrCode from '@/components/QrCode/index.vue'
 import { _t18 } from '@/utils/public.js'
 import { useI18n } from 'vue-i18n'
-const { t, locale } = useI18n()
+import { useRoute } from 'vue-router'
 
+const { toClipboard } = useClipboard()
+const { locale } = useI18n()
+const route = useRoute()
+const gettokenInfo = inject('gettokenInfo')
+
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 const show = ref(false)
-const link = ref('https://PayFi.Fun/token/2d97')
+const link = ref('')
+const tokenLabel = computed(() => gettokenInfo?.value?.tokenInfo?.name || 'Token')
+
 const open = () => {
+  const id = route.query.id || ''
+  link.value = `${window.location.origin}${window.location.pathname}#/tradeDetail?id=${id}`
   show.value = true
 }
 
 const close = () => {
   show.value = false
 }
-//点击复制
+
 const CopyClick = async () => {
   try {
     await toClipboard(link.value)
-    ElMessage.success(_t18('shineUpon_3', { t }))
+    ElMessage.success(_t18('shineUpon_3'))
   } catch (e) {
-    ElMessage.warning(_t18('shineUpon_4', { t }))
+    ElMessage.warning(_t18('shineUpon_4'))
   }
 }
 
-defineExpose({
-  open,
-  close,
-})
+defineExpose({ open, close })
 </script>
 
 <style scoped lang="scss">
-:deep(.van-popup) {
-  background: #08090a;
+.share-sheet {
+  background: #fff;
+  padding: 8px 16px 28px;
+  color: #111;
+  text-align: center;
+}
+
+.share-sheet__handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  margin: 4px auto 12px;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #8e8e93;
+  line-height: 1.5;
+}
+
+.share-sheet__qr {
+  width: 196px;
+  height: 196px;
+  margin: 0 auto 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f7f8fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-sheet__link {
+  padding: 14px;
+  border-radius: 12px;
+  background: #f5f7fb;
+  font-size: 12px;
+  color: #555;
+  word-break: break-all;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.share-sheet__btn {
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 14px;
+  background: #3b5ded;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
 }
 </style>

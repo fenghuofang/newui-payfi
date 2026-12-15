@@ -1,99 +1,89 @@
 <template>
   <van-popup
     v-model:show="show"
-    closeable
     round
+    :position="isMobile ? 'bottom' : 'center'"
+    closeable
     :close-on-click-overlay="false"
-    :style="{ width: '90%', maxWidth: '420px' }"
+    :style="isMobile ? { maxWidth: '480px', margin: '0 auto', maxHeight: '92vh' } : { width: '480px', maxWidth: '92vw', maxHeight: '90vh' }"
   >
-    <div class="dialog-bg flex flex-col items-center w-full pt-[36px] pb-[20px] move-dialog-body">
-      <div class="flex flex-col mx-[24px] mb-[24px] mt-[8px] w-[85%] md:w-[75%] md:max-w-[1200px]">
-        <div class="text-12px c-#8B8B8B mb-8px">{{ _t18('my_89') }}</div>
-        <div class="bg-[#ECF1FF] rounded-[16px] h-[64px] px-[16px] flex items-center mb-12px">
-          <div class="flex items-center w-full c-#111111">
-            <el-select v-model="destination" class="w-full" @change="onDestinationChange">
-              <el-option :label="_t18('my_90')" value="island" />
-              <el-option :label="_t18('my_95')" value="gamefi" />
-              <el-option :label="_t18('my_91')" value="other" />
-            </el-select>
-          </div>
-        </div>
-        <div class="bg-[#ECF1FF] rounded-[16px] h-[64px] px-[16px] flex items-center">
-          <div class="flex items-center w-full c-#111111">
-            <img
-              v-if="selectedToken?.icon"
-              :src="selectedToken.icon"
-              class="w-[32px] h-[32px] rounded-[50%] mr-10px shrink-0"
-              alt=""
-            />
-            <el-select :placeholder="_t18('shineUpon_6')" v-model="valueSelect" class="w-full" @change="onTokenChange">
-              <el-option
-                v-for="token in tokenList"
-                :key="token.value"
-                :label="token.name"
-                :value="token.value"
-              >
-                <div class="flex items-center">
-                  <img :src="token.icon" class="w-[32px] h-[32px] rounded-[50%] mr-10px" alt="" />
-                  <span>{{ token.name }}</span>
-                </div>
-              </el-option>
-            </el-select>
-          </div>
-        </div>
-        <div class="w-100% flex justify-center my-12px">
-          <img src="@/assets/imgs/jiaohuan.png" class="w-[34px] h-[34px]" alt="" />
-        </div>
-        <div class="flex items-center justify-between text-[14px] c-#121212">
-          <span class="text-12px c-#8B8B8B">{{ _t18('my_14') }}</span>
-          <span class="text-16px c-#121212 font-bold">{{ _t18('trade_44') }}: {{ balanceDisplay }}</span>
-        </div>
-        <div
-          class="bg-[#FFF] rounded-[16px] h-[64px] px-[16px] flex items-center border border-solid border-[#E3E7EC] mt-8px tabs"
-        >
-          <div class="flex items-center w-full min-w-0 c-#111111">
-            <input
-              type="text"
-              v-model="amount"
-              :readonly="destination === 'other'"
-              class="flex-1 min-w-0 mr-8px text-[#111111] font-bold"
-              :class="{ 'cursor-not-allowed': destination === 'other' }"
-            />
-            <div
-              v-if="destination !== 'other'"
-              class="text-[#111111] font-bold text-18px flex items-center shrink-0 whitespace-nowrap"
-            >
-              <span class="text-[#7950EC] cursor-pointer mr-2 text-16px" @click="fillAmountMax">{{
-                _t18('trade_16')
-              }}</span>
+    <div class="sheet move-dialog-body">
+      <div class="sheet__handle" />
+      <h3 class="sheet__title">{{ _t18('my_43') }}</h3>
+
+      <label class="field-label">{{ _t18('my_89') }}</label>
+      <div class="select-card">
+        <el-select v-model="destination" class="w-full" @change="onDestinationChange">
+          <el-option :label="_t18('my_90')" value="island" />
+          <el-option :label="_t18('my_95')" value="gamefi" />
+          <el-option :label="_t18('my_91')" value="other" />
+        </el-select>
+      </div>
+
+      <div class="select-card">
+        <img
+          v-if="selectedToken?.icon"
+          :src="selectedToken.icon"
+          class="select-card__icon"
+          alt=""
+        />
+        <el-select :placeholder="_t18('shineUpon_6')" v-model="valueSelect" class="w-full" @change="onTokenChange">
+          <el-option
+            v-for="token in tokenList"
+            :key="token.value"
+            :label="token.name"
+            :value="token.value"
+          >
+            <div class="flex items-center">
+              <img :src="token.icon" class="w-[24px] h-[24px] rounded-[50%] mr-8px" alt="" />
+              <span>{{ token.name }}</span>
             </div>
+          </el-option>
+        </el-select>
+      </div>
+
+      <div class="swap-icon">
+        <img src="@/assets/imgs/payfi/swap-arrows.svg" alt="" />
+      </div>
+
+      <div class="amount-card">
+        <div class="amount-card__top">
+          <em>{{ _t18('my_14') }}</em>
+          <div class="amount-card__avail">
+            <span>{{ _t18('trade_44') }}: {{ balanceDisplay }}</span>
+            <button v-if="destination !== 'other'" type="button" @click="fillAmountMax">
+              {{ _t18('trade_16') }}
+            </button>
           </div>
         </div>
-        <div class="mt-12px text-12px c-#8B8B8B">{{ destinationNote }}</div>
-        <div
-          v-if="false"
-          class="bg-[#FFF] rounded-[16px] h-[64px] px-[16px] flex items-center border border-solid border-[#E3E7EC] mt-40px tabs"
-        >
-          <div class="flex items-center w-full min-w-0 c-#000000">
-            <input
-              type="text"
-              v-model="toAddress"
-              :placeholder="_t18('my_27')"
-              class="flex-1 min-w-0 mr-8px text-[#000000] font-bold"
-            />
-          </div>
-          <div class="cursor-pointer flex items-center justify-center shrink-0" @click="openScanPopup">
-            <van-icon name="scan" color="#000000" size="40" />
-          </div>
-        </div>
-        <div
-          class="text-16px fw-bold h-[48px] mt-[24px] text-center lh-[48px] rounded-[24px] bg-[#7D41FF] text-white cursor-pointer"
-          :class="{ 'opacity-50 cursor-not-allowed': loading }"
-          @click="onConfirm"
-        >
-          {{ loading ? _t18('trade_49') : _t18('fluidity_8') }}
+        <div class="amount-card__main">
+          <input
+            type="text"
+            v-model="amount"
+            :readonly="destination === 'other'"
+            placeholder="0.00"
+            :class="{ 'is-readonly': destination === 'other' }"
+          />
+          <div class="amount-card__token">{{ valueSelect || '—' }}</div>
         </div>
       </div>
+
+      <p class="note">{{ destinationNote }}</p>
+
+      <div v-if="false" class="hidden-scan">
+        <input type="text" v-model="toAddress" :placeholder="_t18('my_27')" />
+        <button type="button" @click="openScanPopup"><van-icon name="scan" size="22" /></button>
+      </div>
+
+      <button
+        type="button"
+        class="sheet-btn"
+        :class="{ disabled: loading }"
+        :disabled="loading"
+        @click="onConfirm"
+      >
+        {{ loading ? _t18('trade_49') : _t18('fluidity_8') }}
+      </button>
     </div>
   </van-popup>
   <van-popup
@@ -123,8 +113,11 @@ import { formatNumber } from '@/utils/index.js'
 import useWeb3 from '@/hooks/useWeb3.js'
 import { useAddressCounterStore } from '@/stores/user.js'
 import { requestPayPassword } from '@/utils/payPassword.js'
+import { useScreen } from '@/hooks/useScreen'
 import btcIcon from '@/assets/imgs/BTC.png'
 import defaultBk2Icon from '@/assets/imgs/bk2-1.png'
+
+const { isMobile } = useScreen()
 
 const CKBTC_LEDGER_ID = 'mxzaz-hqaaa-aaaar-qaada-cai'
 const BK2_CANISTER_ID = 'd4ytx-myaaa-aaaar-qb4zq-cai'
@@ -522,49 +515,185 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
+.sheet {
+  background: #fff;
+  padding: 8px 16px 24px;
+  color: #111;
+}
+
+.sheet__handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  margin: 4px auto 12px;
+}
+
+.sheet__title {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
 .move-dialog-body {
   max-height: 90vh;
   overflow-y: auto;
   box-sizing: border-box;
 }
 
-.tabs {
-  background: rgba(255, 255, 255, 0.75);
-  border-radius: 18px;
-  border: 1px solid rgba(129, 140, 248, 0.25);
-  box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8e8e93;
 }
 
-:deep(.el-input__wrapper) {
+.select-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 12px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: #f4f6fb;
+}
+
+.select-card__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.swap-icon {
+  width: 36px;
+  height: 36px;
+  margin: 4px auto 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #f4f6fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.amount-card {
+  border-radius: 16px;
+  background: #eef3ff;
+  padding: 14px;
+}
+
+.amount-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  em {
+    font-style: normal;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+}
+
+.amount-card__avail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #8e8e93;
+
+  button {
+    border: none;
+    background: transparent;
+    color: #3b5ded;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+}
+
+.amount-card__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    font-weight: 700;
+    color: #111;
+    outline: none;
+
+    &.is-readonly {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.amount-card__token {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #8e8e93;
+  line-height: 1.5;
+}
+
+.hidden-scan {
+  display: none;
+}
+
+.sheet-btn {
+  margin-top: 16px;
+  width: 100%;
+  height: 50px;
   border: none;
-  background: transparent;
-  box-shadow: none;
+  border-radius: 999px;
+  background: #3b5ded;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-:deep(.el-select__placeholder) {
-  color: #111111;
-  font-weight: bold;
-}
-
-:deep(.el-select__selected-item) {
-  color: #111111;
-  font-weight: bold;
-}
-
-:deep(.el-select__icon) {
-  color: #111111;
-  font-weight: bold;
+.sheet-btn.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 :deep(.el-select__wrapper) {
   width: 100%;
-  border: none;
-  background: transparent;
-  box-shadow: none;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0;
 }
 
-input {
-  border: none;
+:deep(.el-select__selected-item),
+:deep(.el-select__placeholder),
+:deep(.el-select__icon) {
+  color: #111;
+  font-weight: 700;
 }
 
 .scan-popup-body {
@@ -576,7 +705,7 @@ input {
 .scan-popup-title {
   font-size: 18px;
   font-weight: 700;
-  color: #111111;
+  color: #111;
   text-align: center;
 }
 
@@ -589,7 +718,7 @@ input {
 
 .scan-loading {
   font-size: 13px;
-  color: #7d41ff;
+  color: #3b5ded;
   text-align: center;
 }
 

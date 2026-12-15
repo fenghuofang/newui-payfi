@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="343" height="176" viewBox="0 0 343 176" fill="none">
+<title>流动性旋转轨道</title>
+  <defs>
+    <radialGradient id="v2-pv-glow" cx="172" cy="88" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e77ff" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="#58c7ff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#edf3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="v2-pv-ring" x1="44" y1="40" x2="300" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3659df" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#5cc8ff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#3659df" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <rect width="343" height="176" fill="url(#v2-pv-glow)"/>
+  <ellipse cx="172" cy="88" rx="124" ry="44" transform="rotate(-14 172 88)" stroke="url(#v2-pv-ring)" stroke-width="2" stroke-dasharray="5 6">
+    <animateTransform attributeName="transform" type="rotate" values="-14 172 88;-22 172 88;-14 172 88;-6 172 88;-14 172 88" dur="28s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="172" cy="88" rx="108" ry="38" transform="rotate(16 172 88)" stroke="#4e77ff" stroke-width="1" opacity="0.32"/>
+  <circle cx="62" cy="64" r="4" fill="#4e77ff" opacity="0.7"/>
+  <circle cx="282" cy="112" r="4" fill="#2db6ff" opacity="0.8"/>
+</svg>

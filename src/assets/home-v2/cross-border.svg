@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="343" height="208" viewBox="0 0 343 208" fill="none">
+<title>口岸跨境电商</title>
+  <defs>
+    <linearGradient id="pt-stage-bg" x1="0" y1="0" x2="343" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eff5ff"/>
+      <stop offset="52%" stop-color="#e0ecff"/>
+      <stop offset="100%" stop-color="#f2f7ff"/>
+    </linearGradient>
+    <radialGradient id="pt-back-halo" cx="172" cy="104" r="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e77ff" stop-opacity="0.26"/>
+      <stop offset="58%" stop-color="#58c7ff" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#e0ecff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pt-sphere" cx="144" cy="76" r="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b6e2ff"/>
+      <stop offset="32%" stop-color="#4e77ff"/>
+      <stop offset="74%" stop-color="#2645c6"/>
+      <stop offset="100%" stop-color="#132478"/>
+    </radialGradient>
+    <linearGradient id="pt-orbit-fade" x1="48" y1="120" x2="296" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e77ff" stop-opacity="0.08"/>
+      <stop offset="32%" stop-color="#5cc8ff" stop-opacity="0.58"/>
+      <stop offset="68%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#4e77ff" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="pt-box-top" x1="28" y1="90" x2="60" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cfe2ff"/>
+    </linearGradient>
+    <linearGradient id="pt-box-l" x1="28" y1="98" x2="44" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e77ff"/>
+      <stop offset="100%" stop-color="#2442c2"/>
+    </linearGradient>
+    <linearGradient id="pt-box-r" x1="44" y1="98" x2="60" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8cc4ff"/>
+      <stop offset="100%" stop-color="#4b73ff"/>
+    </linearGradient>
+    <linearGradient id="pt-coin" x1="278" y1="68" x2="316" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60c8ff"/>
+      <stop offset="100%" stop-color="#2645c6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="343" height="208" fill="url(#pt-stage-bg)"/>
+  <rect width="343" height="208" fill="url(#pt-back-halo)"/>
+
+  <!-- Subtle Architectural Grid -->
+  <path d="M0 156H343M0 182H343" stroke="#3659df" stroke-width="1" opacity="0.07"/>
+  <path d="M172 132V208M104 132L48 208M240 132L296 208" stroke="#3659df" stroke-width="1" opacity="0.07"/>
+
+  <!-- Whisper-Soft Back Orbit Arc -->
+  <path d="M52 122A124 34 -14 0 1 292 86" stroke="#6c94ff" stroke-width="1" stroke-dasharray="3 6" opacity="0.32"/>
+
+  <!-- CENTERPIECE: 3D Shaded Crystalline Sapphire Globe (r=64) -->
+  <circle cx="172" cy="104" r="64" fill="url(#pt-sphere)"/>
+  <circle cx="172" cy="104" r="63" stroke="#ffffff" stroke-width="1" opacity="0.45"/>
+
+  <!-- Specular Glass Highlight Crescent -->
+  <path d="M126 70A54 54 0 0 1 182 52" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.52"/>
+
+  <!-- 3D Curved Meridians -->
+  <ellipse cx="172" cy="104" rx="30" ry="64" stroke="#ffffff" stroke-width="1" opacity="0.26"/>
+  <ellipse cx="172" cy="104" rx="52" ry="64" stroke="#ffffff" stroke-width="1" opacity="0.16"/>
+  <ellipse cx="172" cy="104" rx="64" ry="22" stroke="#ffffff" stroke-width="1" opacity="0.24"/>
+  <path d="M114 78C144 90 200 90 230 78" stroke="#a8dcff" stroke-width="1" opacity="0.28"/>
+  <path d="M114 130C144 118 200 118 230 130" stroke="#a8dcff" stroke-width="1" opacity="0.24"/>
+
+  <!-- Stylized Continents & Delicate Trade Arc -->
+  <path d="M140 84C152 76 170 78 180 86C188 94 184 106 172 110C160 114 146 106 138 96C134 90 136 86 140 84Z" fill="#ffffff" opacity="0.2"/>
+  <path d="M188 94C198 88 210 92 216 102C220 110 214 122 202 124C192 124 184 114 184 104C184 98 186 96 188 94Z" fill="#8cd8ff" opacity="0.24"/>
+  <path d="M146 98C166 76 192 78 208 102" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.88"/>
+  <circle cx="146" cy="98" r="3" fill="#ffffff"/>
+  <circle cx="208" cy="102" r="3" fill="#4ef2ae" stroke="#ffffff" stroke-width="1"/>
+
+  <!-- Feather-Light Translucent Front Orbit Hairline (Dissolves softly at both ends) -->
+  <path d="M52 122A124 34 -14 0 0 292 86" stroke="url(#pt-orbit-fade)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="52" cy="122" r="4" fill="#ffffff" stroke="#4e77ff" stroke-width="1" opacity="0.92">
+    <animateMotion dur="3.8s" repeatCount="indefinite" path="M0 0 A124 34 -14 0 0 240 -36"/>
+  </circle>
+
+  <!-- Left Floating Softly-Beveled 3D Isometric Global Parcel -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="4s" repeatCount="indefinite"/>
+    <path d="M44 90L59 99L44 108L29 99Z" fill="url(#pt-box-top)" stroke="url(#pt-box-top)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M29 101L43 109V125L29 117Z" fill="url(#pt-box-l)" stroke="url(#pt-box-l)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M59 101L45 109V125L59 117Z" fill="url(#pt-box-r)" stroke="url(#pt-box-r)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M44 108V126M29 100L44 108L59 100" stroke="#ffffff" stroke-width="1" opacity="0.72"/>
+  </g>
+
+  <!-- Right Floating 3D Customs Clearance Coin -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 0" dur="4.4s" repeatCount="indefinite"/>
+    <circle cx="298" cy="91" r="17" fill="#223eb8"/>
+    <circle cx="298" cy="88" r="17" fill="url(#pt-coin)" stroke="#ffffff" stroke-width="2"/>
+    <path d="M291 88L296 93L305 84" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  </svg>

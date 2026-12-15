@@ -1,0 +1,10 @@
+.history-page[data-v-01b28912] {
+  min-height: 100vh;
+}
+.transaction-item[data-v-01b28912]:last-child {
+  border-bottom: none;
+}
+.transaction-list[data-v-01b28912] {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}

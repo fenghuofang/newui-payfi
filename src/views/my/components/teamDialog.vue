@@ -2,7 +2,8 @@
   <van-popup
     v-model:show="show"
     class="team-dialog-popup"
-    :style="{ width: '90%', maxWidth: '420px', maxHeight: '90vh' }"
+    :position="isMobile ? 'bottom' : 'center'"
+    :style="isMobile ? { maxWidth: '480px', margin: '0 auto', maxHeight: '92vh' } : { width: '480px', maxWidth: '92vw', maxHeight: '90vh' }"
     closeable
     round
     :close-on-click-overlay="false"
@@ -11,8 +12,9 @@
       <LoadingOverlay :visible="loading" label="Loading" caption="Invite" />
       <div v-if="type == 4" class="invite-wrapper">
         <div class="invite-card">
+          <div class="sheet__handle" />
           <div class="invite-card__header">
-            <h2 class="invite-title uppercase tracking-wide">{{ _t18('my_28') }}</h2>
+            <h2 class="invite-title">{{ _t18('my_28') }}</h2>
           </div>
           <div class="invite-card__body">
             <div class="invite-field">
@@ -78,6 +80,9 @@ import { useI18n } from 'vue-i18n'
 import { postData } from '@/utils/request.js'
 import { requestPayPassword } from '@/utils/payPassword.js'
 import { formatPasswordResultError } from '@/utils/passwordResult.js'
+import { useScreen } from '@/hooks/useScreen'
+
+const { isMobile } = useScreen()
 const { toClipboard } = useClipboard()
 const { BTCCharge, satoshiToBTC, btcToSatoshi, ModelContract } = useWeb3();
 const useAddressCounter = useAddressCounterStore()
@@ -457,18 +462,19 @@ input {
 .invite-card {
   width: 100%;
   max-width: none;
-  border-radius: 32px;
+  border-radius: 24px;
   position: relative;
-  padding: 28px 24px 24px;
+  padding: 8px 16px 24px;
   box-sizing: border-box;
+  background: #fff;
 }
 
-.invite-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
+.sheet__handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  margin: 4px auto 12px;
 }
 
 .invite-card__header {
@@ -522,19 +528,12 @@ input {
   flex: 0 0 auto;
   padding: 8px 16px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  background: #3b5ded;
   color: #fff;
   font-size: 14px;
   font-weight: 600;
   border: none;
   cursor: pointer;
-  box-shadow: 0 12px 25px rgba(124, 58, 237, 0.3);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.invite-chip:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 32px rgba(124, 58, 237, 0.35);
 }
 
 .invite-input-group {
@@ -544,11 +543,10 @@ input {
 }
 
 .invite-input {
-  background: rgba(255, 255, 255, 0.75);
-  border-radius: 18px;
-  border: 1px solid rgba(129, 140, 248, 0.25);
-  box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
-  padding: 14px 18px;
+  background: #f4f6fb;
+  border-radius: 14px;
+  border: none;
+  padding: 14px 16px;
 }
 
 .invite-input__inner {
@@ -576,30 +574,21 @@ input {
 }
 
 .invite-submit {
-  margin-top: 32px;
+  margin-top: 24px;
   width: 100%;
-  height: 48px;
+  height: 50px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  background: #3b5ded;
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
   border: none;
   cursor: pointer;
-  box-shadow: 0 18px 40px rgba(99, 102, 241, 0.35);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .invite-submit:disabled {
   cursor: not-allowed;
   opacity: 0.7;
-  transform: none;
-  box-shadow: none;
-}
-
-.invite-submit:hover:not(:disabled) {
-  transform: translateY(-3px);
-  box-shadow: 0 26px 55px rgba(99, 102, 241, 0.4);
 }
 
 .invite-submit__spinner {

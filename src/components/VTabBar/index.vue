@@ -3,8 +3,7 @@
     v-model="active"
     :border="false"
     placeholder
-    style="height: 100px;"
-    inactive-color="#8B8B8B"
+    inactive-color="#9CA3AF"
     active-color="#121212"
     @change="onClick"
   >
@@ -13,27 +12,13 @@
       :key="v.key"
       :name="v.path"
     >
-      <span >{{ _t18(v.name) }}</span>
-      <!-- <span>{{ v.icon }}</span> -->
+      <span>{{ _t18(v.name) }}</span>
       <template #icon="props">
-        <!-- <v-svg
-          :name="props.active ? 'v.icon' : ''"
-          width="20"
-          height="20"
-        /> -->
         <img
-          v-if="props.active"
-          :src="v.imgAtv"
+          :src="props.active ? v.imgAtv : v.img"
           alt=""
-          :style="v.iconStyle"
+          class="tab-icon"
         />
-        <img
-          v-else
-          :src="v.img"
-          alt=""
-          :style="v.iconStyle"
-        />
-        
       </template>
     </van-tabbar-item>
   </van-tabbar>
@@ -45,70 +30,50 @@ import { _t18 } from '@/utils/public.js'
 defineOptions({
   name: 'VTabBar',
 })
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
-const { t, locale } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
 
 const active = ref(route.path)
-const navList = computed(() => {
-  return [
-    {
-      key: '1',
-      names: '交易',
-      name: 'header_1',
-      icon: 'menu-1',
-      path: '/trade',
-      img: new URL('@/assets/icons/menu-1.png', import.meta.url).href,
-      imgAtv: new URL('@/assets/icons/menu-6.png', import.meta.url).href,
-      iconStyle: { width: '24px', height: '24px' },
-    },
-    {
-      key: '2',
-      names: '映射',
-      name: 'header_2',
-      icon: 'menu-2',
-      path: '/shineUpon',
-      img: new URL('@/assets/icons/menu-2.png', import.meta.url).href,
-      imgAtv: new URL('@/assets/icons/menu-7.png', import.meta.url).href,
-      iconStyle: { width: '24px', height: '24px' },
-    },
-    {
-      key: '3',
-      names: '',
-      name: '',
-      icon: 'menu-3',
-      path: '/fluidity',
-      img: new URL('@/assets/icons/menu-3.png', import.meta.url).href,
-      imgAtv: new URL('@/assets/icons/menu-3.png', import.meta.url).href,
-      iconStyle: { width: '48px', height: '48px' },
-    },
-    {
-      key: '4',
-      // names: '发币',
-      names: '创建',
-      name: 'my_20', //创建
-      icon: 'menu-4',
-      path: '/coinIssuance',
-      img: new URL('@/assets/icons/menu-4.png', import.meta.url).href,
-      imgAtv: new URL('@/assets/icons/menu-8.png', import.meta.url).href,
-      iconStyle: { width: '24px', height: '24px' },
-    },
-    {
-      key: '5',
-      names: '我的',
-      name: 'my_19',
-      icon: 'menu-5',
-      path: '/my',
-      img: new URL('@/assets/imgs/tab/menu-5.png', import.meta.url).href,
-      imgAtv: new URL('@/assets/icons/menu-9.png', import.meta.url).href,
-      iconStyle: { width: '24px', height: '24px' },
-    },
-  ]
-})
+watch(
+  () => route.path,
+  (path) => {
+    active.value = path
+  },
+)
+
+const navList = computed(() => [
+  {
+    key: '1',
+    name: 'home_144',
+    path: '/trade',
+    img: new URL('@/assets/imgs/payfi/tab/tab-market.png', import.meta.url).href,
+    imgAtv: new URL('@/assets/imgs/payfi/tab/tab-market-active.png', import.meta.url).href,
+  },
+  {
+    key: '2',
+    name: 'header_4',
+    path: '/coinIssuance',
+    img: new URL('@/assets/imgs/payfi/tab/tab-launch.png', import.meta.url).href,
+    imgAtv: new URL('@/assets/imgs/payfi/tab/tab-launch-active.png', import.meta.url).href,
+  },
+  {
+    key: '3',
+    name: 'header_3',
+    path: '/fluidity',
+    img: new URL('@/assets/imgs/payfi/tab/tab-liquidity.png', import.meta.url).href,
+    imgAtv: new URL('@/assets/imgs/payfi/tab/tab-liquidity-active.png', import.meta.url).href,
+  },
+  {
+    key: '4',
+    name: 'my_19',
+    path: '/my',
+    img: new URL('@/assets/imgs/payfi/tab/tab-my.png', import.meta.url).href,
+    imgAtv: new URL('@/assets/imgs/payfi/tab/tab-my-active.png', import.meta.url).href,
+  },
+])
 
 const onClick = (path) => {
   if (!path) return
@@ -117,31 +82,25 @@ const onClick = (path) => {
 </script>
 
 <style scoped lang="scss">
-:deep(.van-tabbar-item__icon) {
-  margin-bottom: 12px !important;
+:deep(.van-tabbar) {
+  height: 64px !important;
+  background: #fff !important;
+  box-shadow: 0 -1px 0 rgba(17, 17, 17, 0.04);
 }
-:deep(.van-tabbar-item__icon img) {
 
-  display: block;
+:deep(.van-tabbar-item__icon) {
+  margin-bottom: 4px !important;
 }
 
 :deep(.van-tabbar-item__text) {
-  font-size: 14px !important;
-  font-weight: bold;
+  font-size: 11px !important;
+  font-weight: 600;
 }
-:deep(.van-tabbar) {
-  height: 100px !important;
-  font-size: 14px !important;
-}
-:deep(.van-tabbar) {
-  background: #FFF !important;
-  backdrop-filter: blur(20px);
-  font-size: 14px !important;
-  .van-tabbar-item--active {
-    // background: linear-gradient(350.2572130918464deg, #1cff9b 0%, #823ff5 100%) !important;
-    // background-clip: text !important;
-    // -webkit-background-clip: text !important; /* 关键点 */
-    // -webkit-text-fill-color: transparent !important; /* 关键点 */
-  }
+
+.tab-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  object-fit: contain;
 }
 </style>

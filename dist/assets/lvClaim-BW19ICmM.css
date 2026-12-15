@@ -1,0 +1,102 @@
+.lv-page[data-v-f9d07925] {
+  min-height: 100vh;
+  background-color: #f5f5f7;
+  background-image: url("./bkbg-4RLQiLSA.png");
+  background-size: cover;
+  background-position: center;
+  padding-bottom: 40px;
+}
+.lv-section-title[data-v-f9d07925] {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 24px 0 12px;
+}
+.lv-card[data-v-f9d07925] {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lv-card__label[data-v-f9d07925] {
+  font-size: 12px;
+  color: #64748b;
+}
+.lv-card__value[data-v-f9d07925] {
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 700;
+  color: #0f172a;
+}
+.lv-card__btn[data-v-f9d07925] {
+  width: fit-content;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+}
+.lv-card__btn[data-v-f9d07925]:disabled {
+  opacity: 0.6;
+}
+.lv-records[data-v-f9d07925] {
+  max-height: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lv-records__item[data-v-f9d07925] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+.lv-records__title[data-v-f9d07925] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #111827;
+  font-weight: 600;
+}
+.lv-records__status[data-v-f9d07925] {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.lv-records__status.is-pending[data-v-f9d07925] {
+  color: #d97706;
+  background: #ffedd5;
+}
+.lv-records__status.is-success[data-v-f9d07925] {
+  color: #15803d;
+  background: #dcfce7;
+}
+.lv-records__status.is-failed[data-v-f9d07925] {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+.lv-records__time[data-v-f9d07925] {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+.lv-records__amount[data-v-f9d07925] {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ea580c;
+}
+.lv-records__footer[data-v-f9d07925] {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  padding: 8px 0;
+}

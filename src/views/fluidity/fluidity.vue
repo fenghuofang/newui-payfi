@@ -1,240 +1,213 @@
 <template>
-  <div class="min-h-[100vh] overflow-auto bg-[#FFF] loading-overlay-wrapper">
-    <!-- <LoadingOverlay :visible="loading" label="Loading" caption="Liquidity" /> -->
+  <div class="lp-page loading-overlay-wrapper">
     <VNavBar v-if="isMobile" />
     <VMenu v-else />
-    <div class="w-[92%] md:w-[75%] md:max-w-[1200px] mt-[20px] mx-auto pb-[20px] md:pb-0">
-      <div class="flex rounded-[16px] bg-[#F8FAFC] p-[4px] hesdbg">
-        <div class="h-[44px] lh-[46px] flex-1 text-#8E9BAE text-center cursor-pointer rounded-[16px]"
-          :class="{ 'btn-bgcs': curIdx === 0 }" @click="curIdx = 0">
-          {{ _t18('fluidity_1') }}
-        </div>
-        <div class="h-[44px] lh-[46px] flex-1 text-#8E9BAE text-center cursor-pointer rounded-[16px]"
-          :class="{ 'btn-bgcs': curIdx === 1 }" @click="curIdx = 1">
-          {{ _t18('fluidity_2') }}
-        </div>
-      </div>
-      <div v-if="curIdx === 0" class="card rounded-[24px]  py-[20px] mt-[24px]">
-        <div class="h-[120px] card-time pt-[15px] pl-[16px] ">
-          <div class="rounded-[16px]  flex items-center justify-between">
-            <div class="w-[60%] ">
-              <div class="w-[40px] h-[40px] ">
-                <img src="@/assets/imgs/BTC.png" class="w-[40px] h-[40px] rounded-full" alt="" />
-              </div>
-              <div class="flex items-center text-16px mt-8px">
-                <span class="font-bold">BTC</span>
-              </div>
-              <!-- <div class="flex items-center text-14px text-[#8B8B8B] mt-4px">
-                {{ _t18('fluidity_13') }} : $49980.00 
-                需要获取当前BT余额
-                <span class="text-14px text-[#8B8B8B]">
-                  {{ FROMATNUMBER(balanceBTC) }} BTC
-                </span>
-              </div> -->
-            </div>
-            <div class="w-[250px] flex">
-              <el-input class="w-[160px] text-#FFFFFF flex-1" type="number" inputmode="decimal" pattern="[0-9]*" v-model="toInput" @input="inputCick2" @keydown="handleKeyDown" :placeholder="_t18('trade_42')" />
-              <span class="ml-2 px-3 py-1 pt-[6px] rounded text-sm" style="color: #F7931A; text-shadow: 0px 0px 10px #F7931A;" @click="setToMax">{{ _t18('trade_16') }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="flex justify-center mt-[-20px]">
-          <img src="@/assets/imgs/Button@3x.png" class="w-[64px] h-[64px] cursor-pointer" alt="" />
-        </div>
-        <div class="h-[120px] card-time2 pt-[15px] pl-[16px] mt-[-20px]">
-          <div class="rounded-[16px]  flex items-center justify-between">
-            <div class="w-[60%] ">
-              <div class="w-[40px] h-[40px] ">
-                <img v-if="iconUrl == ''"  src="@/assets/imgs/mytx.png" class="w-[40px] h-[40px] rounded-full" alt="" />
-                <img v-else :src="iconUrl" class="w-[40px] h-[40px] rounded-full" alt="" />
-              </div>
-              <div class="flex items-center text-16px mt-8px text-#121212">
-                <div class="c-black mr-1 w-[100%] c-pointer p-10px" @click="show = true" >
-                  {{ valueSelect=='' ? _t18('fluidity_3') : valueSelect }} <van-icon name="arrow-down" />
-                  <!-- <el-select v-model="valueSelect" :placeholder="_t18('fluidity_3')" @change="changeSelect">
-                    <el-option v-for="item in options" :key="item.tokenInfo.name" :label="item.tokenInfo.name"
-                      :value="item.tokenInfo.name" />
-                  </el-select> -->
-                </div>
-              </div>
 
+    <div class="lp-wrap">
+      <div class="lp-tabs">
+        <button type="button" :class="{ active: curIdx === 0 }" @click="curIdx = 0">
+          {{ _t18('fluidity_1') }}
+        </button>
+        <button type="button" :class="{ active: curIdx === 1 }" @click="curIdx = 1">
+          {{ _t18('fluidity_2') }}
+        </button>
+      </div>
+
+      <template v-if="curIdx === 0">
+        <div class="pool-row">
+          <span>{{ _t18('fluidity_16') }}</span>
+          <button type="button" class="pool-chip" @click="show = true">
+            <img v-if="iconUrl" :src="Array.isArray(iconUrl) ? iconUrl[0] : iconUrl" alt="" />
+            <img v-else src="@/assets/imgs/mytx.png" alt="" />
+            <img src="@/assets/imgs/BTC.png" alt="" />
+            <b>{{ valueSelect || _t18('fluidity_3') }} / BTC</b>
+            <van-icon name="arrow-down" />
+          </button>
+        </div>
+
+        <div class="input-stack">
+          <div class="input-card">
+            <div class="input-card__top">
+              <em>{{ _t18('fluidity_17') }}</em>
+              <div class="input-card__avail">
+                <span>{{ _t18('fluidity_19') }} {{ balanceAddres || '0' }}</span>
+                <button type="button" @click="scheduleCick(100)">{{ _t18('trade_16') }}</button>
+              </div>
             </div>
-            <div class="w-[40%] fromInputCick">
+            <div class="input-card__main">
               <el-input
-                v-if="(valueSelect === 'BK2' || valueSelect === 'BK2') ? isShowInput : true"
+                v-if="(valueSelect === 'BK2') ? isShowInput : true"
                 v-model="fromInput"
                 type="number"
                 inputmode="decimal"
                 pattern="[0-9]*"
                 @input="inputCick"
                 @keydown="handleKeyDown"
-                class="text-#121212"
-                :placeholder="_t18('trade_42')"
+                placeholder="0.00"
               />
+              <button type="button" class="token-pill" @click="show = true">
+                <img v-if="iconUrl" :src="Array.isArray(iconUrl) ? iconUrl[0] : iconUrl" alt="" />
+                <img v-else src="@/assets/imgs/mytx.png" alt="" />
+                <span>{{ valueSelect || _t18('fluidity_3') }}</span>
+                <van-icon name="arrow-down" />
+              </button>
             </div>
           </div>
-        </div>
-        <!-- <div class="flex relative mt-5">
-          <div class="w-full h-[1px] bg-[#D0DCFF] absolute left-0 right-0 top-[3px]"></div>
-          <div class="flex w-full justify-between">
-            <div class="flex flex-col items-start" @click="scheduleCick2(0)">
-              <div class="w-[6px] h-[6px] bg-white rotate-45" :class="{ 'btn-bg': canischedulesterId2 >= 0 }"></div>
-              <span class="text-sm mt-3">0%</span>
-            </div>
-            <div class="flex flex-col items-center" @click="scheduleCick2(25)">
-              <div class="w-[6px] h-[6px] bg-white rotate-45" :class="{ 'btn-bg': canischedulesterId2 >= 25 }"></div>
-              <span class="text-sm mt-3">25%</span>
-            </div>
-            <div class="flex flex-col items-center" @click="scheduleCick2(50)">
-              <div class="w-[6px] h-[6px] bg-white rotate-45" :class="{ 'btn-bg': canischedulesterId2 >= 50 }"></div>
-              <span class="text-sm mt-3">50%</span>
-            </div>
-            <div class="flex flex-col items-center" @click="scheduleCick2(70)">
-              <div class="w-[6px] h-[6px] bg-white rotate-45" :class="{ 'btn-bg': canischedulesterId2 >= 70 }"></div>
-              <span class="text-sm mt-3">75%</span>
-            </div>
-            <div class="flex flex-col items-end" @click="scheduleCick2(100)">
-              <div class="w-[6px] h-[6px] bg-white rotate-45" :class="{ 'btn-bg': canischedulesterId2 >= 100 }"></div>
-              <span class="text-sm mt-3">100%</span>
-            </div>
-          </div>
-        </div> -->
-        <div class=" mt-[16px] mb-[10px] ml-[10px] flex items-center justify-end  text-14px text-[#8B8B8B]">
-                {{ _t18('fluidity_13') }} : 
-                <!-- 需要获取当前BT余额 -->
-                <span class="text-14px text-[#8B8B8B]">
-                  {{ FROMATNUMBER(balanceBTC) }} BTC
-                </span>
-              </div>
-        <div
-          class="flex items-center justify-between text-xs bg-#F5F5F5 h-[46px] rounded-tl-[18px] rounded-tr-[18px] px-16px">
-          <span class="text-#8B8B8B text-12px">{{ _t18('fluidity_4') }}</span>
-          <span class="text-#121212 text-16px">1:1</span>
-        </div>
-        <div
-          class="flex items-center justify-between text-xs mt-[2px] bg-#F5F5F5 h-[46px] rounded-bl-[18px] rounded-br-[18px] px-16px">
-          <span class="text-#8B8B8B text-12px">{{ _t18('fluidity_5') }}</span>
-          <div class="flex items-center">
-            <img src="@/assets/imgs/BTC.png" class="w-[20px] h-[20px] cursor-pointer" alt="" />
-            <span class="ml-2 text-#121212 text-16px">{{ toInput  }}</span>
-          </div>
-        </div>
-      </div>
-      <div v-if="curIdx === 1" class="card rounded-[24px] py-[20px] mt-[24px]">
-        <div class="h-[120px] bg-[#000] rounded-[15px] card-time pt-[15px] pl-[16px] mt-[-20px]">
-          <div class="rounded-[16px]  flex items-center justify-between">
-            <div class="w-[40%] ">
-              <div class="w-[40px] h-[40px] ">
-                <img v-if="iconUrl2 == ''" src="@/assets/imgs/mytx.png" class="w-[40px] h-[40px] rounded-full" alt="" />
-                <img v-else :src="iconUrl2" class="w-[40px] h-[40px] rounded-full" alt="" />
-              </div>
-              <div class="flex items-center text-16px mt-8px text-#FFF curIdx1Cick">
-                <div class="c-#FFF mr-1 w-[100%] c-pointer p-10px flex items-center" @click="show2 = true" >
-                  {{ valueSelect2 == '' ? _t18('fluidity_3') : valueSelect2 }} <van-icon name="arrow-down" />
-                  <!-- <el-select v-model="valueSelect2" :placeholder="_t18('fluidity_3')" @change="changeSelect2">
-                <el-option v-for="item in options2" :key="item.tokenInfoExtended.tokenInfo.name"
-                  :label="item.tokenInfoExtended.tokenInfo.name + ':LP'"
-                  :value="item.tokenInfoExtended.tokenInfo.name" />
-              </el-select> -->
-                </div>
-              </div>
 
-            </div>
-            <div class="w-[250px]" style="display: flex; flex-direction: column; align-items: center;">
-              <div class="w-full flex">
-                <el-input v-model="fromInput3" type="number" inputmode="decimal" pattern="[0-9]*" @input="handleRemoveLiquidityInput" @blur="handleRemoveLiquidityBlur" @keydown="handleKeyDown" class="text-#FFF flex-1" :placeholder="_t18('trade_42')" />
-                <span class="ml-2 px-3 py-1 pt-[6px] rounded text-sm" style="color: #F7931A; text-shadow: 0px 0px 10px #F7931A;" @click="setFromInput3Max">{{ _t18('trade_16') }}</span>
+          <div class="plus-badge" aria-hidden="true">+</div>
+
+          <div class="input-card">
+            <div class="input-card__top">
+              <em>{{ _t18('fluidity_18') }}</em>
+              <div class="input-card__avail">
+                <span>{{ _t18('fluidity_19') }} {{ balanceBTC || '0' }}</span>
+                <button type="button" @click="setToMax">{{ _t18('trade_16') }}</button>
               </div>
-              <div class="mt-[15px]">{{ formatLP(lpTokens || 0) }} LP</div>
+            </div>
+            <div class="input-card__main">
+              <el-input
+                v-model="toInput"
+                type="number"
+                inputmode="decimal"
+                pattern="[0-9]*"
+                @input="inputCick2"
+                @keydown="handleKeyDown"
+                placeholder="0.00"
+              />
+              <div class="token-pill token-pill--static">
+                <img src="@/assets/imgs/BTC.png" alt="" />
+                <span>BTC</span>
+              </div>
             </div>
           </div>
         </div>
-        <!-- <div class="bg-[#ECF1FF] rounded-[16px] h-[56px] px-[10px] flex items-center mt-4">
-          <el-input v-model="fromInput3" @input="inputCick3" class="h-full" :placeholder="_t18('trade_42')" />
-          <div class="flex items-center w-[100%]">
-            <div class="c-black mr-1 w-[100%]">
-              <el-select v-model="valueSelect2" :placeholder="_t18('fluidity_3')" @change="changeSelect2">
-                <el-option v-for="item in options2" :key="item.tokenInfoExtended.tokenInfo.name"
-                  :label="item.tokenInfoExtended.tokenInfo.name + ':LP'"
-                  :value="item.tokenInfoExtended.tokenInfo.name" />
-              </el-select>
+
+        <div class="pct-row">
+          <button
+            v-for="p in [25, 50, 75, 100]"
+            :key="'add-' + p"
+            type="button"
+            :class="{ active: Number(canischedulesterId2) === p }"
+            @click="scheduleCick2(p); inputCick2()"
+          >
+            {{ p }}%
+          </button>
+        </div>
+
+        <div class="meta-list">
+          <div class="meta-list__row">
+            <span>{{ _t18('fluidity_5') }}</span>
+            <strong>{{ toInput || '0' }} BTC</strong>
+          </div>
+          <div class="meta-list__row">
+            <span>{{ _t18('fluidity_4') }}</span>
+            <strong>1:1</strong>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <i>i</i>
+          <p>{{ _t18('fluidity_25') }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="cta-btn"
+          :disabled="isAddLiquidityBusy"
+          @click="handleAddLiquidityClick"
+        >
+          {{ isAddLiquidityBusy ? _t18('trade_loading') : _t18('fluidity_20') }}
+        </button>
+      </template>
+
+      <template v-else>
+        <div class="pool-row">
+          <span>{{ _t18('fluidity_16') }}</span>
+          <button type="button" class="pool-chip" @click="show2 = true">
+            <img v-if="iconUrl2" :src="Array.isArray(iconUrl2) ? iconUrl2[0] : iconUrl2" alt="" />
+            <img v-else src="@/assets/imgs/mytx.png" alt="" />
+            <img src="@/assets/imgs/BTC.png" alt="" />
+            <b>{{ valueSelect2 || _t18('fluidity_3') }} / BTC</b>
+            <van-icon name="arrow-down" />
+          </button>
+        </div>
+
+        <div class="share-card">
+          <em>{{ _t18('fluidity_21') }}</em>
+          <strong>{{ formatLP(lpTokens || 0) }}</strong>
+        </div>
+
+        <div class="input-card">
+          <div class="input-card__top">
+            <em>{{ _t18('fluidity_22') }}</em>
+            <div class="input-card__avail">
+              <span>{{ _t18('fluidity_19') }} {{ formatLP(lpTokens || 0) }}</span>
+              <button type="button" @click="setFromInput3Max">{{ _t18('trade_16') }}</button>
             </div>
           </div>
-        </div> -->
-        <div
-          class="flex items-center justify-between text-xs mt-[16px] bg-#F5F5F5 h-[46px] rounded-tl-[18px] rounded-tr-[18px] px-16px">
-          <span class="text-#8B8B8B text-12px">{{ _t18('fluidity_7') }}</span>
-          <span class="text-#121212 text-16px">{{ takeover.btcOut ? satoshiToBTC(Number(takeover.btcOut)) : 0 }}
-            BTC</span>
-        </div>
-        <!-- <div
-          class="flex items-center justify-between text-xs mt-[2px] bg-#F5F5F5 h-[46px]  rounded-br-[18px] px-16px">
-          <span class="text-#8B8B8B text-12px">拥有的LP</span>
-          <div class="flex items-center">
-            <span class="ml-2 text-#121212 text-16px">{{ lpTokensNumber }}</span>
-          </div>
-        </div> -->
-        <div
-          class="flex items-center justify-between text-xs mt-[2px] bg-#F5F5F5 h-[46px] rounded-bl-[18px] rounded-br-[18px] px-16px">
-          <span class="text-#8B8B8B text-12px">{{ _t18('fluidity_8') }}{{ valueSelect2 }}</span>
-          <div class="flex items-center">
-            <img src="@/assets/imgs/BTC.png" class="w-[20px] h-[20px] cursor-pointer" alt="" />
-            <span class="ml-2 text-#121212 text-16px">{{ takeover.tokensOut ? satoshiToBTC(Number(takeover.tokensOut)) :
-              0 }} {{ valueSelect2 }}</span>
+          <div class="input-card__main">
+            <el-input
+              v-model="fromInput3"
+              type="number"
+              inputmode="decimal"
+              pattern="[0-9]*"
+              @input="handleRemoveLiquidityInput"
+              @blur="handleRemoveLiquidityBlur"
+              @keydown="handleKeyDown"
+              placeholder="0.00"
+            />
+            <div class="token-pill token-pill--static">
+              <img v-if="iconUrl2" :src="Array.isArray(iconUrl2) ? iconUrl2[0] : iconUrl2" alt="" />
+              <img v-else src="@/assets/imgs/mytx.png" alt="" />
+              <span>LP</span>
+            </div>
           </div>
         </div>
-        <!-- <div class="flex justify-between text-sm mt-[40px]">
-          <span>{{ _t18('fluidity_7') }}BTC</span>
-          <span>{{ takeover.btcOut ? satoshiToBTC(Number(takeover.btcOut)) : 0 }} BTC</span>
+
+        <div class="pct-row">
+          <button
+            v-for="p in [25, 50, 75, 100]"
+            :key="'rm-' + p"
+            type="button"
+            :class="{ active: Number(canischedulesterId3) === p }"
+            @click="scheduleCick3(p)"
+          >
+            {{ p }}%
+          </button>
         </div>
-        <div class="flex justify-between text-sm mt-[10px]">
-          <span>{{ _t18('fluidity_8') }}{{ valueSelect2 }}</span>
-          <span>{{ takeover.tokensOut ? satoshiToBTC(Number(takeover.tokensOut)) : 0 }} {{ valueSelect2 }}</span>
-        </div> -->
-        <!-- <div class="flex justify-between text-sm mt-[10px]">
-          <span>滑点</span>
-          <span>1%</span>
-        </div> -->
-      </div>
-      <div v-if="curIdx === 1"
-        class="h-[46px] mt-[24px] text-center lh-[46px] text-[16px] btn-bg rounded-[16px]"
-        :class="{ 'cursor-pointer': !loading, 'opacity-60': loading }"
-        @click="removeLiquidity" style="font-weight: 600">
-        {{ loading ? _t18('trade_loading') : _t18('fluidity_8') }}
-      </div>
-      <div v-if="curIdx === 0"
-        class="h-[46px] mt-[24px] text-center lh-[46px] text-[16px] btn-bg rounded-[16px]"
-        :class="{ 'cursor-pointer': !isAddLiquidityBusy, 'opacity-60': isAddLiquidityBusy }"
-        @click="handleAddLiquidityClick" style="font-weight: 600">
-        {{ isAddLiquidityBusy ? _t18('trade_loading') : _t18('home_32') }}
-      </div>
+
+        <div class="meta-list">
+          <div class="meta-list__row">
+            <span>{{ _t18('fluidity_24') }} {{ valueSelect2 || 'Token' }}</span>
+            <strong>{{ takeover.tokensOut ? satoshiToBTC(Number(takeover.tokensOut)) : '0' }}</strong>
+          </div>
+          <div class="meta-list__row">
+            <span>{{ _t18('fluidity_24') }} BTC</span>
+            <strong>{{ takeover.btcOut ? satoshiToBTC(Number(takeover.btcOut)) : '0' }}</strong>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <i>i</i>
+          <p>{{ _t18('fluidity_26') }}</p>
+        </div>
+
+        <button type="button" class="cta-btn" :disabled="loading" @click="removeLiquidity">
+          {{ loading ? _t18('trade_loading') : _t18('fluidity_27') }}
+        </button>
+      </template>
     </div>
-    <!-- 添加流动性币种选择弹窗 -->
+
     <van-popup
       v-model:show="show"
-      :style="{ height: '65%' }"
-      position="bottom"
+      :style="isMobile ? { height: '65%' } : { width: '480px', maxWidth: '92vw', maxHeight: '80vh' }"
+      :position="isMobile ? 'bottom' : 'center'"
       class="token-popup"
       round
     >
-      <div class="token-popup__header">
-        <button class="token-popup__action token-popup__action--cancel" @click="handlePopupCancel">
-          {{ _t18('header_8') }}
-        </button>
-        <div class="token-popup__search">
-          <input
-            v-model="popupSearch"
-            type="text"
-            class="token-popup__search-input"
-            :placeholder="_t18('header_11')"
-          />
-        </div>
-        <button
-          class="token-popup__action token-popup__action--confirm"
-          @click="handlePopupConfirm"
-        >
-          {{ _t18('fluidity_8') }}
-        </button>
+      <div class="token-popup__title">
+        <span>{{ _t18('fluidity_23') }}</span>
+        <button type="button" class="token-popup__close" @click="handlePopupCancel">×</button>
       </div>
       <div class="token-popup__body">
         <div
@@ -242,79 +215,75 @@
           :key="item.tokenInfo.name"
           class="token-popup__item"
           :class="{ active: popupSelected && popupSelected.tokenInfo.name === item.tokenInfo.name }"
-          @click="handleTokenSelect(item)"
+          @click="handleTokenSelect(item); handlePopupConfirm()"
         >
-
-          <div class="flex items-center w-120px">
+          <div class="token-popup__left">
             <img
               :src="Array.isArray(item.tokenInfo.iconUrl) ? item.tokenInfo.iconUrl[0] : item.tokenInfo.iconUrl"
-              class="token-popup__avatar mr-10px"
+              class="token-popup__avatar"
               alt=""
             />
             <div class="token-popup__info">
-              <span class="token-popup__name">{{ item.tokenInfo.name }}</span>
+              <strong>{{ item.tokenInfo.symbol || item.tokenInfo.name }} / BTC</strong>
+              <em>{{ item.tokenInfo.name }}</em>
             </div>
           </div>
+          <van-icon
+            v-if="popupSelected && popupSelected.tokenInfo.name === item.tokenInfo.name"
+            name="success"
+            color="#3659df"
+          />
         </div>
-        <div v-if="filteredOptions.length === 0" class="token-popup__empty">
-          {{ _t18('fluidity_12') }}
-        </div>
+        <div v-if="filteredOptions.length === 0" class="token-popup__empty">{{ _t18('fluidity_12') }}</div>
       </div>
     </van-popup>
-    <!-- 减少流动性币种选择弹窗 -->
+
     <van-popup
       v-model:show="show2"
-      :style="{ height: '65%' }"
-      position="bottom"
+      :style="isMobile ? { height: '65%' } : { width: '480px', maxWidth: '92vw', maxHeight: '80vh' }"
+      :position="isMobile ? 'bottom' : 'center'"
       class="token-popup"
       round
     >
-      <div class="token-popup__header">
-        <button class="token-popup__action token-popup__action--cancel" @click="handlePopupCancel2">
-          {{ _t18('header_8') }}
-        </button>
-        <div class="token-popup__search">
-          <input
-            v-model="popupSearch2"
-            type="text"
-            class="token-popup__search-input"
-            :placeholder="_t18('header_11')"
-          />
-        </div>
-        <button class="token-popup__action token-popup__action--confirm" @click="handlePopupConfirm2">
-          {{ _t18('fluidity_8') }}
-        </button>
+      <div class="token-popup__title">
+        <span>{{ _t18('fluidity_23') }}</span>
+        <button type="button" class="token-popup__close" @click="handlePopupCancel2">×</button>
       </div>
-     
       <div class="token-popup__body">
         <div
           v-for="item in filteredOptions2"
           :key="item.tokenInfoExtended?.tokenInfo?.name || Math.random()"
           class="token-popup__item"
-          :class="{ active: popupSelected2 && popupSelected2.tokenInfoExtended?.tokenInfo?.name === item.tokenInfoExtended?.tokenInfo?.name }"
-          @click="handleTokenSelect2(item)"
+          :class="{
+            active:
+              popupSelected2 &&
+              popupSelected2.tokenInfoExtended?.tokenInfo?.name === item.tokenInfoExtended?.tokenInfo?.name,
+          }"
+          @click="handleTokenSelect2(item); handlePopupConfirm2()"
         >
-          <div class="flex items-center justify-between w-full">
-            <div class="flex items-center">
-              <img
-                :src="Array.isArray(item.tokenInfoExtended?.tokenInfo?.iconUrl) ? item.tokenInfoExtended.tokenInfo.iconUrl[0] : (item.tokenInfoExtended?.tokenInfo?.iconUrl || '')"
-                class="token-popup__avatar mr-10px"
-                alt=""
-              />
-              <div class="token-popup__info">
-                <span class="token-popup__name">{{ item.tokenInfoExtended?.tokenInfo?.name || '' }}</span>
-              </div>
-            </div>
-            <div class="token-popup__lp-amount">
-              {{ formatLP(Number(item.lpTokens || 0)) }} LP
+          <div class="token-popup__left">
+            <img
+              :src="
+                Array.isArray(item.tokenInfoExtended?.tokenInfo?.iconUrl)
+                  ? item.tokenInfoExtended.tokenInfo.iconUrl[0]
+                  : item.tokenInfoExtended?.tokenInfo?.iconUrl || ''
+              "
+              class="token-popup__avatar"
+              alt=""
+            />
+            <div class="token-popup__info">
+              <strong>
+                {{ item.tokenInfoExtended?.tokenInfo?.symbol || item.tokenInfoExtended?.tokenInfo?.name || '' }} / BTC
+              </strong>
+              <em>{{ item.tokenInfoExtended?.tokenInfo?.name || '' }}</em>
             </div>
           </div>
+          <span class="token-popup__lp-amount">{{ formatLP(Number(item.lpTokens || 0)) }} LP</span>
         </div>
-        <div v-if="filteredOptions2.length === 0" class="token-popup__empty">
-          {{ _t18('fluidity_12') }}
-        </div>
+        <div v-if="filteredOptions2.length === 0" class="token-popup__empty">{{ _t18('fluidity_12') }}</div>
       </div>
     </van-popup>
+
     <VTabBar v-if="isMobile" />
   </div>
 </template>
@@ -1014,140 +983,382 @@ const handlePopupConfirm = async () => {
 </script>
 
 <style scoped lang="scss">
-.hesdbg {
-      background-image: url(/src/assets/imgs/bg2a.png);
-    background-size: 100% 100%;
+.lp-page {
+  min-height: 100vh;
+  overflow: auto;
+  background: #fff;
+  padding-bottom: 110px;
 }
 
-
-/* 针对 Element Plus 输入框的 placeholder 进行优化 */
-:deep(.el-input__inner::placeholder) {
-  font-size: 12px; /* 适当减小字号 */
-  overflow: visible;
-}
-/* 或者如果 input 宽度太小，强制不换行并显示省略号 */
-:deep(.el-input__inner) {
-  padding-right: 0px; /* 减少内边距 */
+.lp-wrap {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 16px 16px 28px;
+  box-sizing: border-box;
 }
 
-:deep(.el-input__wrapper) {
-  border: none;
-  background: transparent;
-  box-shadow: none;
-}
+.lp-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #f2f4f7;
 
-:deep(.el-select__placeholder) {
-  color: #121212 !important;
-  font-weight: bold;
-  font-size: 16px;
-}
+  button {
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #98a2b3;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
 
-:deep(.el-input__inner) {
-  color: #FFFFFF !important;
-  text-align: center;
-  font-weight: bold;
-}
-
-:deep(.el-select__wrapper) {
-  background: transparent !important;
-  color: #121212 !important;
-  box-shadow: none;
-}
-
-:deep(.el-icon) {
-  font-size: 16px;
-  color: #121212 !important;
-}
-
-.fromInputCick {
-  :deep(.el-input__inner) {
-    color: #121212 !important;
-    text-align: center;
-    font-size: 16px;
-    font-weight: bold;
+    &.active {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(16, 40, 90, 0.08);
+    }
   }
 }
 
-.curIdx1Cick {
-  :deep(.el-select__wrapper) {
+.pool-row {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  > span {
+    color: #667085;
+    font-size: 13px;
+  }
+}
+
+.pool-chip {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #eef2f8;
+  border-radius: 999px;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+
+  img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  b {
+    font-size: 13px;
+    color: #0f172a;
+    font-weight: 700;
+  }
+}
+
+.input-stack {
+  position: relative;
+  margin-top: 14px;
+}
+
+.input-card {
+  margin-top: 12px;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  background: #f5f7fb;
+}
+
+.input-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  em {
+    font-style: normal;
+    font-size: 12px;
+    color: #667085;
+  }
+}
+
+.input-card__avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #98a2b3;
+
+  button {
+    border: none;
+    background: transparent;
+    color: #3659df;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+}
+
+.input-card__main {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  :deep(.el-input) {
+    flex: 1;
+  }
+
+  :deep(.el-input__wrapper) {
+    border: none !important;
     background: transparent !important;
-    color: #FFF !important;
-    box-shadow: none;
+    box-shadow: none !important;
+    padding: 0;
   }
-  :deep(.el-select__placeholder) {
-    color: #FFF !important;
-    font-weight: bold;
-    font-size: 16px;
+
+  :deep(.el-input__inner) {
+    color: #0f172a !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+    height: 40px;
+    line-height: 40px;
   }
-  :deep(.el-icon) {
-    font-size: 16px;
-    color: #FFF !important;
+}
+
+.token-pill {
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(16, 40, 90, 0.06);
+
+  img {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  span {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  &--static {
+    cursor: default;
+  }
+}
+
+.plus-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 12px rgba(16, 40, 90, 0.12);
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.pct-row {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+
+  button {
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid #e4e7ec;
+    background: #fff;
+    color: #667085;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.active {
+      border-color: #3659df;
+      color: #3659df;
+      background: #eef3ff;
+    }
+  }
+}
+
+.meta-list {
+  margin-top: 16px;
+}
+
+.meta-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-bottom: 1px solid #f2f4f7;
+  font-size: 13px;
+
+  span {
+    color: #667085;
+  }
+
+  strong {
+    color: #0f172a;
+    font-weight: 700;
+  }
+}
+
+.share-card {
+  margin-top: 14px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: #eaf1ff;
+
+  em {
+    display: block;
+    font-style: normal;
+    font-size: 12px;
+    color: #667085;
+  }
+
+  strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.03em;
+  }
+}
+
+.tip-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f5f7fb;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+
+  i {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #d0d5dd;
+    color: #fff;
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  p {
+    margin: 0;
+    color: #667085;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+.cta-btn {
+  margin-top: 18px;
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: #3659df;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 
 .token-popup {
-  padding: 24px 0;
+  padding: 8px 0 20px;
 }
 
-.token-popup__header {
+.token-popup__title {
+  position: relative;
+  height: 52px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 20px 16px;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
-.token-popup__action {
+.token-popup__close {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
   border: none;
-  background: transparent;
-  font-size: 16px;
-  font-weight: 600;
+  border-radius: 50%;
+  background: #f2f4f7;
+  color: #667085;
+  font-size: 20px;
+  line-height: 1;
   cursor: pointer;
 }
 
-.token-popup__action--cancel {
-  color: #94a3b8;
-}
-
-.token-popup__action--confirm {
-  color: #1c60fd;
-}
-
-.token-popup__search {
-  flex: 1;
-  background: #f3f4f6;
-  border-radius: 999px;
-  padding: 6px 14px;
-}
-
-.token-popup__search-input {
-  width: 100%;
-  height: 30px;
-  border: none;
-  background: transparent;
-  font-size: 14px;
-  color: #0f172a;
-  outline: none;
-}
-
 .token-popup__body {
-  max-height: calc(100% - 70px);
+  max-height: calc(100% - 60px);
   overflow-y: auto;
-  padding: 0 20px 16px;
+  padding: 0 16px;
 }
 
 .token-popup__item {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 12px 8px;
-  border-radius: 12px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 4px;
+  border-bottom: 1px solid #f2f4f7;
   cursor: pointer;
-  transition: background 0.2s ease;
+
+  &.active {
+    background: transparent;
+  }
 }
 
-.token-popup__item:hover,
-.token-popup__item.active {
-  background: #f1f5ff;
+.token-popup__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .token-popup__avatar {
@@ -1155,40 +1366,86 @@ const handlePopupConfirm = async () => {
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
+  background: #eef2f8;
 }
 
 .token-popup__info {
-  margin-left: 12px;
-  display: flex;
-  flex-direction: column;
-}
+  min-width: 0;
 
-.token-popup__name {
-  font-size: 15px;
-  font-weight: 600;
-  color: #0f172a;
-}
+  strong {
+    display: block;
+    font-size: 15px;
+    color: #0f172a;
+    font-weight: 700;
+  }
 
-.token-popup__symbol {
-  font-size: 12px;
-  color: #94a3b8;
+  em {
+    display: block;
+    margin-top: 2px;
+    font-style: normal;
+    font-size: 12px;
+    color: #98a2b3;
+  }
 }
 
 .token-popup__lp-amount {
-  font-size: 14px;
-  color: #0f172a;
-  font-weight: 400;
+  font-size: 13px;
+  color: #667085;
+  flex-shrink: 0;
 }
 
 .token-popup__empty {
   text-align: center;
-  color: #94a3b8;
+  color: #98a2b3;
   margin-top: 60px;
 }
 
-.btn-bgcs {
-  background-color: #fff;
-  color: #7D41FF !important;
-  font-weight: 600;
+@media (min-width: 993px) {
+  .lp-page {
+    padding-bottom: 48px;
+    background: #f7f8fb;
+  }
+
+  .lp-wrap {
+    width: 100%;
+    max-width: 1280px;
+    margin: 28px auto 40px;
+    padding: 28px 32px 36px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid rgba(16, 24, 40, 0.06);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+  }
+
+  .lp-tabs {
+    width: min(100%, 420px);
+    margin: 0 auto;
+  }
+
+  .pool-row {
+    margin-top: 28px;
+  }
+
+  .input-stack,
+  .pct-row,
+  .meta-list,
+  .tip-box,
+  .share-card,
+  .cta-btn {
+    max-width: none;
+    width: 100%;
+  }
+
+  .input-card {
+    padding: 18px 20px 16px;
+    border-radius: 20px;
+  }
+
+  .cta-btn {
+    margin-top: 28px;
+    height: 52px;
+    font-size: 16px;
+  }
 }
 </style>

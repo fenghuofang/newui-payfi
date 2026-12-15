@@ -1,57 +1,93 @@
 <template>
-  <div class="overflow-auto  loading-overlay-wrapper ">
+  <div class="mint-page loading-overlay-wrapper">
     <LoadingOverlay :visible="loading" :label="_t18('trade_49')" :caption="_t18('trade_50')" />
-    <VNavBack v-if="isMobile" :title="_t18('trade_7')" />
+    <VNavBack v-if="isMobile" :title="isZh ? '参与 MINT' : _t18('trade_13')" />
     <VMenu v-else />
-    <div class="w-[92%] md:w-[75%] md:max-w-[1200px] mt-[100px] mx-auto pb-[30px]">
-      <div v-if="!isMobile" class="flex items-center mb-5">
-        <el-page-header @back="router.back()" :title="_t18('trade_34')"></el-page-header>
+
+    <div class="mint-body">
+      <div v-if="!isMobile" class="page-header">
+        <el-page-header @back="router.back()" :title="_t18('trade_34')" />
       </div>
-      <div class="flex justify-center">
-        <van-circle v-model:current-rate="currentRate" :rate="getSixDecimalPlaces(gettokenInfo.fundingPercent)"
-          layer-color="#C8E3FD" text-color="#04CEE9" :speed="100" size="187px"
-          :text="getSixDecimalPlaces(gettokenInfo.fundingPercent)" />
-      </div>
-      <div class="bgshow h-152px p-16px mt-31px">
-        <p class="text-[#111827] text-14px fw-600">{{ _t18('trade_48') }}</p>
-        <div class="flex items-center justify-between mt-16px">
-          <div class="flex items-center  bg-#F6F8FE px-8px py-16px rounded-16px w-148px">
-            <img src="@/assets/imgs/launching1.png" alt="" class="w-48px h-48px">
-            <div class="flex flex-col ml-7px">
-              <p class="text-[14px] fw-bold text-[#111111]">{{ TokenBalance }}</p>
-              <p class="text-10px c-#9CA4AB mt-2"> {{ _t18('trade_11') }}</p>
+
+      <section class="hero-card">
+        <div class="hero-card__top">
+          <div class="hero-card__identity">
+            <img
+              v-if="gettokenInfo.tokenInfo?.iconUrl?.[0]"
+              :src="gettokenInfo.tokenInfo.iconUrl[0]"
+              alt=""
+            />
+            <div v-else class="hero-card__avatar">
+              {{ (gettokenInfo.tokenInfo.name || '?').slice(0, 1) }}
+            </div>
+            <div>
+              <h3>{{ gettokenInfo.tokenInfo.name || _t18('trade_7') }}</h3>
+              <p>{{ _t18('trade_7') }}</p>
             </div>
           </div>
-          <div class="flex items-center  bg-#F6F8FE px-8px py-16px rounded-16px w-148px">
-            <img src="@/assets/imgs/launching2.png" alt="" class="w-48px h-48px">
-            <div class="flex flex-col ml-7px">
-              <p class="text-[14px] fw-bold text-[#111111]">{{ gettokenInfo.holderCount }}</p>
-              <p class="text-10px c-#9CA4AB mt-2"> {{ _t18('trade_12') }}</p>
-            </div>
+          <span class="hero-card__status">MINT {{ isZh ? '进行中' : '' }}</span>
+        </div>
+
+        <div class="hero-card__percent">{{ getSixDecimalPlaces(gettokenInfo.fundingPercent) }}%</div>
+        <div class="hero-card__bar">
+          <i :style="{ width: Math.min(100, Number(gettokenInfo.fundingPercent) || 0) + '%' }" />
+        </div>
+        <div class="hero-card__meta">
+          <span>{{ isZh ? '当前铸造进度' : _t18('coinIssuance_15') }}</span>
+        </div>
+      </section>
+
+      <section class="stat-pair">
+        <div>
+          <span>{{ _t18('trade_11') }}</span>
+          <strong>{{ TokenBalance }} {{ gettokenInfo.tokenInfo.symbol || gettokenInfo.tokenInfo.name || '' }}</strong>
+        </div>
+        <div>
+          <span>{{ _t18('trade_12') }}</span>
+          <strong>{{ gettokenInfo.holderCount }}</strong>
+        </div>
+      </section>
+
+      <section class="mint-card">
+        <div class="mint-card__top">
+          <em>{{ _t18('trade_14') }}</em>
+          <div class="mint-card__avail">
+            <span>{{ isZh ? '可用' : 'Available' }} {{ BTCBalance }}</span>
+            <button type="button" @click="MINTValue = BTCBalance">{{ _t18('trade_16') }}</button>
           </div>
         </div>
+        <div class="mint-card__main">
+          <el-input v-model="MINTValue" :placeholder="'0.00'" />
+          <div class="token-pill">
+            <img src="@/assets/imgs/BTC.png" alt="" />
+            <span>BTC</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="meta-list">
+        <div>
+          <span>{{ _t18('trade_17') }}</span>
+          <strong>{{ getSixDecimalPlaces(gettokenInfo.price) }} SATS</strong>
+        </div>
+        <div>
+          <span>{{ _t18('trade_18') }}</span>
+          <strong>1%</strong>
+        </div>
       </div>
-      <div class="h-199px bgshow rounded-12px mt-16px p-16px">
-        <p class="text-[#111827] text-14px fw-600">{{ _t18('trade_14') }}</p>
-        <div
-          class=" rounded-[24px] w-full px-[16px] h-[56px] flex items-center mt-16px border border-solid border-#0354EA ">
-          <el-input v-model="MINTValue" :placeholder="_t18('trade_15')" />
-          <span class="c-[#0B50EA] cursor-pointer whitespace-nowrap" @click="MINTValue = BTCBalance">{{ _t18('trade_16')
-            }}</span>
-        </div>
-        <div class="mt-19px flex c-#60646E items-center justify-between text-12px">
-          <span>{{ _t18('trade_17') }}：</span>
-          <span class="c-[#111827] text-14px fw-bold">{{ getSixDecimalPlaces(gettokenInfo.price) }} SATS</span>
-        </div>
-        <div class="mt-2 flex c-#60646E items-center justify-between text-12px">
-          <span>{{ _t18('trade_18') }}：</span>
-          <span class="c-[#111827] text-14px fw-bold">1%</span>
-        </div>
+
+      <div class="tip-box">
+        <img src="@/assets/imgs/payfi/icon-info.png" alt="" />
+        <span>{{
+          isZh
+            ? '铸造前请确认数量，链上操作确认后无法撤回。'
+            : 'Please confirm the amount before minting. On-chain actions cannot be reversed.'
+        }}</span>
       </div>
-      <div class="h-[48px] mt-[30px] text-center text-16px fw-bold lh-[48px]  rounded-[24px] bg-#7D41FF cursor-pointer"
-        @click="BTCMint">
+
+      <button type="button" class="mint-cta" @click="BTCMint">
         {{ _t18('trade_19') }}
-      </div>
+      </button>
     </div>
   </div>
 </template>
@@ -60,11 +96,10 @@
 import VNavBack from '@/components/VNavBack/index.vue'
 import VMenu from '@/components/VMenu/index.vue'
 import { useScreen } from '@/hooks/useScreen.js'
-import { ref, onMounted, provide } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import useWeb3 from '@/hooks/useWeb3.js'
-import { getTemp, getTempHourMinuteSechond } from '@/utils/index'
-const { formatStringWithPlaceholder, satoshiToBTC, btcToSatoshi, BTCCharge, ModelContract, getSixDecimalPlaces } = useWeb3()
+const { satoshiToBTC, btcToSatoshi, BTCCharge, ModelContract, getSixDecimalPlaces } = useWeb3()
 import { useAddressCounterStore } from '@/stores/user.js'
 import { Principal } from '@dfinity/principal'
 import { ElMessage } from 'element-plus'
@@ -74,15 +109,14 @@ import { formatPasswordResultError } from '@/utils/passwordResult.js'
 const router = useRouter()
 const route = useRoute()
 const useAddressCounter = useAddressCounterStore()
-// 获取并解析对象
 const myObject = route.query.id || ''
-// 将字符串还原为 Principal 对象
 const canisterId = Principal.fromText(myObject)
 
 const { isMobile } = useScreen()
 import { _t18 } from '@/utils/public.js'
 import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 
 const loading = ref(false)
 const MINTValue = ref('')
@@ -92,13 +126,14 @@ const BTCBalance = ref(0)
 const gettokenInfo = ref({
   price: 0,
   fundingPercent: 0,
+  holderCount: 0,
   tokenInfo: {
     name: '',
     collateral: '',
     marketcap: '',
+    iconUrl: [],
   },
 })
-//mint
 
 const BTCMint = async () => {
   const password = await requestPayPassword()
@@ -106,12 +141,13 @@ const BTCMint = async () => {
   loading.value = true
   try {
     let ModelContractActor = await ModelContract()
-    let Result = await ModelContractActor.buyToken({ tokenCid: canisterId, password, btcAmount: btcToSatoshi(MINTValue.value) })
+    let Result = await ModelContractActor.buyToken({
+      tokenCid: canisterId,
+      password,
+      btcAmount: btcToSatoshi(MINTValue.value),
+    })
     if (Result.ok) {
-      return ElMessage({
-        message: _t18('trade_20', { t }),
-        type: 'success',
-      })
+      return ElMessage({ message: _t18('trade_20', { t }), type: 'success' })
     }
     return ElMessage({
       message: formatPasswordResultError(Result.err, t) || t('pwd_17'),
@@ -126,7 +162,7 @@ const BTCMint = async () => {
     loading.value = false
   }
 }
-//获取代币信息
+
 const getDetails = async () => {
   loading.value = true
   let getBTCCharge = await BTCCharge()
@@ -142,10 +178,7 @@ const getDetails = async () => {
   if (Result) {
     loading.value = false
   } else {
-    ElMessage({
-      message: Result.err,
-      type: 'warning',
-    })
+    ElMessage({ message: Result.err, type: 'warning' })
   }
 }
 
@@ -155,21 +188,251 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-:deep(.el-divider--vertical) {
-  display: none;
+.mint-page {
+  min-height: 100vh;
+  background: #fff;
+  overflow: auto;
 }
 
-:deep(.van-progress__portion) {
-  background: linear-gradient(180deg, #4f84ff 0%, #3c42ff 100%), #c07308;
+.mint-body {
+  width: 92%;
+  max-width: 1200px;
+  margin: 0 auto 30px;
+  padding-top: 100px;
+
+  @media (min-width: 768px) {
+    width: 75%;
+  }
 }
 
-:deep(.van-progress__pivot) {
-  width: 16px;
-  height: 16px;
-  background: #ffffff;
+.page-header {
+  margin-bottom: 20px;
+}
+
+.hero-card {
+  border-radius: 18px;
+  border: 1px solid #eef1f6;
+  padding: 16px;
+  background: #fff;
+  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.06);
+}
+
+.hero-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.hero-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  img,
+  .hero-card__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #8e8e93;
+  }
+}
+
+.hero-card__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef3ff;
+  color: #3b5ded;
+  font-weight: 700;
+}
+
+.hero-card__status {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef3ff;
+  color: #3b5ded;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-card__percent {
+  font-size: 32px;
+  font-weight: 700;
+  color: #111;
+}
+
+.hero-card__bar {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 999px;
+  background: #eef1f6;
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    background: #3b5ded;
+    border-radius: inherit;
+  }
+}
+
+.hero-card__meta {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #8e8e93;
+}
+
+.stat-pair {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  > div {
+    border-radius: 14px;
+    background: #f7f8fc;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    span {
+      font-size: 12px;
+      color: #8e8e93;
+    }
+
+    strong {
+      font-size: 18px;
+      color: #111;
+    }
+  }
+}
+
+.mint-card {
+  margin-top: 14px;
   border-radius: 16px;
-  border: 2px solid #445eff;
-  min-width: inherit;
+  background: #eef3ff;
+  padding: 14px;
+}
+
+.mint-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+
+  em {
+    font-style: normal;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+}
+
+.mint-card__avail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #8e8e93;
+
+  button {
+    border: none;
+    background: transparent;
+    color: #3b5ded;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+}
+
+.mint-card__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.token-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+
+  img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+  }
+}
+
+.meta-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+
+  strong {
+    color: #111;
+    font-weight: 700;
+  }
+}
+
+.tip-box {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #5b6cff;
+  font-size: 12px;
+  line-height: 1.5;
+
+  img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    filter: brightness(0) saturate(100%) invert(42%) sepia(78%) saturate(1846%) hue-rotate(214deg) brightness(97%) contrast(92%);
+  }
+}
+
+.mint-cta {
+  margin-top: 16px;
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: #3b5ded;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 :deep(.el-input__wrapper) {
@@ -179,21 +442,9 @@ onMounted(() => {
   padding: 0;
 
   .el-input__inner {
-    color: #000;
+    color: #111;
+    font-size: 28px;
+    font-weight: 700;
   }
-}
-
-.card-bg2 {
-  background: url('@/assets/imgs/card-bg2.png') 0 0 / 100% 100% no-repeat;
-}
-
-.card-bg1 {
-  background: url('@/assets/imgs/card-bg1.png') 0 0 / 100% 100% no-repeat;
-}
-
-.bgshow {
-  background: #FFFFFF;
-  box-shadow: 0px 4px 20px -6px rgba(0, 0, 0, 0.06), 0px 0px 0px 1px rgba(0, 0, 0, 0.03);
-  border-radius: 12px;
 }
 </style>

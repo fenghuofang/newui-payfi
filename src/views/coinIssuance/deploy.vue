@@ -1,56 +1,52 @@
-
 <template>
   <div class="deploy-page">
-    <VNavBack
-      v-if="isMobile"
-      :title="_t18('coinIssuance_41')"
-    />
+    <VNavBack v-if="isMobile" :title="_t18('coinIssuance_41')" />
     <VMenu v-else />
-    
+
     <div class="deploy-container">
-      <div
-        v-if="!isMobile"
-        class="page-header"
-      >
-        <el-page-header
-          @back="router.back()"
-          :title="_t18('trade_34')"
-        ></el-page-header>
+      <div v-if="!isMobile" class="page-header">
+        <el-page-header @back="router.back()" :title="_t18('trade_34')" />
       </div>
 
-      <!-- Deployment Summary Card -->
-      <div class="summary-card">
-        <div class="card-header">
-          {{ _t18('coinIssuance_42') }}
+      <div class="token-hero">
+        <img v-if="myObject.iconUrl" :src="myObject.iconUrl" class="token-hero__icon" alt="" />
+        <div v-else class="token-hero__icon token-hero__icon--fallback">
+          {{ (myObject.symbol || myObject.name || '?').slice(0, 1) }}
         </div>
-        
+        <h2>{{ myObject.name }}</h2>
+        <p class="token-hero__supply">
+          <strong>{{ displaySupply }}</strong>
+          <span>{{ myObject.symbol }}</span>
+        </p>
+        <div class="token-hero__badge">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="7" stroke="#12b76a" stroke-width="1.5" />
+            <path d="M4.5 8.2L6.8 10.5L11.5 5.5" stroke="#12b76a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{{ isZh ? '参数安全检测通过' : _t18('coinIssuance_47') }}</span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-header">{{ _t18('coinIssuance_42') }}</div>
         <div class="info-list">
-          <!-- Token Name -->
           <div class="info-row">
             <span class="info-label">{{ _t18('trade_1') }}</span>
             <span class="info-value">{{ myObject.name }}</span>
           </div>
-
-          <!-- Total Supply -->
           <div class="info-row">
             <span class="info-label">{{ _t18('coinIssuance_25') }}</span>
-            <span class="info-value">{{ myObject.singleMintAmount }}{{ myObject.symbol }}</span>
+            <span class="info-value">{{ displaySupply }}{{ myObject.symbol }}</span>
           </div>
-
-          <!-- Decimal Places -->
           <div class="info-row">
             <span class="info-label">{{ _t18('coinIssuance_43') }}</span>
             <span class="info-value">8</span>
           </div>
-
-          <!-- Casting Type -->
           <div class="info-row">
             <span class="info-label">{{ _t18('coinIssuance_44') }}</span>
             <span class="info-value" v-if="myObject.singleMintAmount > 0">{{ _t18('coinIssuance_3') }}</span>
             <span class="info-value" v-else>{{ _t18('coinIssuance_8') }}</span>
           </div>
-
-          <!-- Estimated Cost -->
           <div class="info-row">
             <span class="info-label">{{ _t18('coinIssuance_45') }}</span>
             <span class="info-value">{{ myObject.cityFee }} LV + {{ myObject.launchFee }} BTC</span>
@@ -58,27 +54,18 @@
         </div>
       </div>
 
-      <!-- Safety Inspection Card -->
-      <div class="safety-card">
-        <div class="card-header">
-          {{ _t18('coinIssuance_46') }}
-        </div>
-        
-        <div class="safety-content">
-          <div class="check-icon-wrapper">
-            <div class="check-icon-glow"></div>
-            <div class="check-icon-circle">
-              <img src="@/assets/imgs/Button.png" alt="" srcset="">
-            </div>
-          </div>
-          <div class="safety-text">{{ _t18('coinIssuance_47') }}</div>
-        </div>
+      <div class="tip-box">
+        <img src="@/assets/imgs/payfi/icon-info.png" alt="" />
+        <span>{{
+          isZh
+            ? '部署后代币名称、符号与总供应量将无法修改，请仔细核对。'
+            : _t18('coinIssuance_47')
+        }}</span>
       </div>
 
-      <!-- Confirm Deployment Button -->
-      <div class="deploy-btn" @click="confirmDeploy">
+      <button type="button" class="deploy-btn" @click="confirmDeploy">
         {{ _t18('coinIssuance_41') }}
-      </div>
+      </button>
     </div>
   </div>
 </template>
@@ -91,38 +78,42 @@ import { useRouter, useRoute } from 'vue-router'
 import useWeb3 from '@/hooks/useWeb3.js'
 import { _t18 } from '@/utils/public.js'
 import { useI18n } from 'vue-i18n'
+import { computed } from 'vue'
 const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 
 const { btcToSatoshi, ModelContract } = useWeb3()
-import { Principal } from '@dfinity/principal'
 import { ElMessage } from 'element-plus'
 
 const { isMobile } = useScreen()
 const router = useRouter()
 const route = useRoute()
-// 获取并解析对象
 const myObject = JSON.parse(route.query.item) || {}
 const myType = route.query.type
 
-//部署确定按钮 createToken 单笔铸造和公平发射接口
+const displaySupply = computed(() => {
+  if (Array.isArray(myObject.singleMintAmount)) {
+    return myObject.singleMintAmount[0] || ''
+  }
+  return myObject.singleMintAmount || ''
+})
+
 const confirmDeploy = async () => {
   let obj = {}
   if (myType == 1) {
-    //单笔铸造
     obj = {
       name: myObject.name,
       symbol: myObject.symbol,
       singleMintAmount: [btcToSatoshi(myObject.singleMintAmount)],
-      iconUrl: [myObject.iconUrl], // 如果没有值，传递 null 或者省略该字段
+      iconUrl: [myObject.iconUrl],
       description: [myObject.description],
     }
   } else {
-    //公平发射接口
     obj = {
       name: myObject.name,
       symbol: myObject.symbol,
       singleMintAmount: [],
-      iconUrl: [myObject.iconUrl], // 如果没有值，传递 null 或者省略该字段
+      iconUrl: [myObject.iconUrl],
       description: [myObject.description],
     }
   }
@@ -131,25 +122,18 @@ const confirmDeploy = async () => {
   let setcreateToken = await ModelContractActor.createToken(obj)
 
   if (setcreateToken.ok) {
-    ElMessage({
-      message: _t18('coinIssuance_48', { t }),
-      type: 'success',
-    })
+    ElMessage({ message: _t18('coinIssuance_48', { t }), type: 'success' })
     router.push('/coinIssuance')
   } else {
-    ElMessage({
-      message: setcreateToken.err,
-      type: 'warning',
-    })
+    ElMessage({ message: setcreateToken.err, type: 'warning' })
   }
 }
 </script>
 
 <style scoped lang="scss">
-// Page Container
 .deploy-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background: #fff;
   overflow-x: hidden;
   overflow-y: auto;
   padding-bottom: 30px;
@@ -160,207 +144,154 @@ const confirmDeploy = async () => {
   max-width: 800px;
   margin: 0 auto;
   padding: 20px 16px;
-  padding-top: 76px; // 56px navbar + 20px spacing
+  padding-top: 76px;
 
   @media (min-width: 768px) {
     padding: 40px 24px;
-    padding-top: 104px; // 64px navbar + 40px spacing
+    padding-top: 104px;
   }
 }
 
-// Page Header
 .page-header {
   margin-bottom: 24px;
 }
 
-// Card Base Styles
-.summary-card,
-.safety-card {
-  background-color: #ffffff;
-  border-radius: 24px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-
-  @media (min-width: 768px) {
-    padding: 32px;
-  }
-}
-
-// Card Header
-.card-header {
-  font-size: 18px;
-  font-weight: 700;
-  color: #111111;
+.token-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   margin-bottom: 20px;
 
-  @media (min-width: 768px) {
+  h2 {
+    margin: 12px 0 6px;
     font-size: 20px;
-    margin-bottom: 24px;
+    font-weight: 700;
+    color: #111;
   }
 }
 
-// Deployment Summary - Info List
+.token-hero__icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.token-hero__icon--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef3ff;
+  color: #3b5ded;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.token-hero__supply {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+
+  strong {
+    font-size: 28px;
+    color: #111;
+  }
+
+  span {
+    font-size: 14px;
+    color: #8e8e93;
+  }
+}
+
+.token-hero__badge {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e8f8ef;
+  color: #12b76a;
+  font-size: 12px;
+  font-weight: 600;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.summary-card {
+  background: #fff;
+  border: 1px solid #eef1f6;
+  border-radius: 18px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+}
+
+.card-header {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 14px;
+}
+
 .info-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .info-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
-
-  &:not(:last-child) {
-    border-bottom: 1px solid #f3f4f6;
-  }
+  gap: 12px;
 }
 
 .info-label {
-  font-size: 14px;
-  color: #78828A;
-  font-weight: 400;
-  flex-shrink: 0;
-  margin-right: 16px;
-
-  @media (min-width: 768px) {
-    font-size: 15px;
-  }
+  font-size: 13px;
+  color: #8e8e93;
 }
 
 .info-value {
-  font-size: 14px;
-  color: #111111;
+  font-size: 13px;
+  color: #111;
   font-weight: 600;
   text-align: right;
-
-  @media (min-width: 768px) {
-    font-size: 15px;
-  }
 }
 
-// Safety Inspection Card
-.safety-content {
+.tip-box {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 20px;
-
-  @media (min-width: 768px) {
-    padding: 48px 20px;
-  }
-}
-
-// Check Icon with Glow Effect
-.check-icon-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
-.check-icon-glow {
-  position: absolute;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(139, 92, 246, 0.4) 0%,
-    rgba(236, 72, 153, 0.3) 40%,
-    rgba(139, 92, 246, 0.1) 70%,
-    transparent 100%
-  );
-  animation: pulse 2s ease-in-out infinite;
-  z-index: 0;
-}
-
-.check-icon-circle {
-  position: relative;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background-color: #1f2937;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1;
-
-  svg {
-    width: 48px;
-    height: 48px;
-  }
-}
-
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 0.8;
-  }
-}
-
-.safety-text {
-  font-size: 14px;
-  color: #78828A;
-  text-align: center;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #5b6cff;
+  font-size: 12px;
   line-height: 1.5;
+  margin-bottom: 20px;
 
-  @media (min-width: 768px) {
-    font-size: 15px;
+  img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    filter: brightness(0) saturate(100%) invert(42%) sepia(78%) saturate(1846%) hue-rotate(214deg) brightness(97%) contrast(92%);
   }
 }
 
-// Deploy Button
 .deploy-btn {
   width: 100%;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  // background: #7D41FF;
-  background: linear-gradient(90deg, #7D41FF 0%, #C77DFF 100%);
-  border-radius: 24px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 16px rgba(125, 65, 255, 0.25);
+  height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: #3b5ded;
+  color: #fff;
   font-size: 16px;
-  font-weight: 600;
-  color: #ffffff;
-  position: relative;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(125, 65, 255, 0.35);
-    background: linear-gradient(90deg, #8B5CF6 0%, #D891FF 100%);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  @media (min-width: 768px) {
-    height: 56px;
-    font-size: 18px;
-  }
-}
-
-// Element Plus Overrides
-:deep(.el-page-header) {
-  .el-page-header__back {
-    color: #111111;
-  }
-  
-  .el-page-header__title {
-    color: #6B7280;
-  }
+  font-weight: 700;
+  cursor: pointer;
 }
 </style>

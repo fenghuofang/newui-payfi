@@ -1,208 +1,186 @@
 <template>
-  <div class="h-[100vh] overflow-hidden bg-#FFF flex flex-col">
+  <div class="launch-page">
     <VNavBar v-if="isMobile" />
     <VMenu v-else />
-    <div class="w-[92%] md:w-[75%] md:max-w-[1200px] mt-[8px] md:mt-[20px] mx-auto pb-[16px] md:pb-0 flex-grow flex flex-col">
-      <div class="flex rounded-[12px] bg-[#F8FAFC] py-[4px] px-[4px] tab">
-        <div
-          class="h-[32px] md:h-[40px] lh-[32px] md:lh-[40px] flex-1 text-[14px] md:text-16px c-#8E9BAE text-center cursor-pointer rounded-[12px]"
-          :class="{ 'btn-bgcs': curIdx === 0 }"
+
+    <div class="launch-body">
+      <div class="launch-tabs">
+        <button
+          type="button"
+          class="launch-tabs__item"
+          :class="{ 'is-active': curIdx === 0 }"
           @click="curIdx = 0"
         >
-          {{ _t18('coinIssuance_1') }}
-        </div>
-        <div
-          class="h-[32px] md:h-[40px] lh-[32px] md:lh-[40px] flex-1 text-[14px] md:text-16px c-#8E9BAE text-center cursor-pointer rounded-[12px]"
-          :class="{ 'btn-bgcs': curIdx === 1 }"
+          {{ _t18('header_4') }}
+        </button>
+        <button
+          type="button"
+          class="launch-tabs__item"
+          :class="{ 'is-active': curIdx === 1 }"
           @click="curIdx = 1"
         >
-          {{ _t18('my_18') }}
-        </div>
+          {{ _t18('coinIssuance_2') }}
+        </button>
       </div>
+
       <template v-if="curIdx === 0">
-        <div class="mt-[10px] md:mt-[12px] flex-grow flex flex-col">
-          <div
-            :class="[isMobile ? 'flex-grow px-[20px] py-[20px]' : 'h-[233px] px-[28px] py-[28px]', 'c-white flex flex-col', isMobile ? 'card-bg9' : 'card-bg5']"
-          >
-            <span :class="isMobile ? 'text-[20px]' : 'text-24px'"> {{ _t18('coinIssuance_3') }}</span>
-            <div :class="isMobile ? 'mt-[12px]' : 'mt-15px'">
-              <div class="flex items-center mb-4px">
-                <img
-                  src="@/assets/imgs/dh.png"
-                  alt=""
-                  class="w-[14px] h-[14px]"
-                />
-                <span class="ml-[6px] text-sm">{{ _t18('coinIssuance_4') }}</span>
-              </div>
-              <div class="flex items-center mb-4px">
-                <img
-                  src="@/assets/imgs/dh.png"
-                  alt=""
-                  class="w-[14px] h-[14px]"
-                />
-                <span class="ml-[6px] text-sm">{{ _t18('coinIssuance_5') }}</span>
-              </div>
-              <div class="flex items-center mb-4px">
-                <img
-                  src="@/assets/imgs/dh.png"
-                  alt=""
-                  class="w-[14px] h-[14px]"
-                />
-                <span class="ml-[6px] text-sm">{{ _t18('coinIssuance_6') }}</span>
-              </div>
+        <div class="mode-grid">
+          <article class="mode-card mode-card--fair" @click="router.push('/createLaunch')">
+            <div class="mode-card__top">
+              <span class="mode-card__badge">{{ _t18('coinIssuance_38') }}</span>
+              <span class="mode-card__arrow" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.5 6H9.5M9.5 6L6.5 3M9.5 6L6.5 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
             </div>
-            <div
-              class="h-[36px] md:h-[40px] px-[12px] lh-[36px] md:lh-[40px] rounded-[40px] bg-[#5491F7] c-white text-sm md:text-sm w-fit cursor-pointer mt-8px md:mt-8px"
-              @click="router.push('/createCoin')"
-            >
-              {{ _t18('coinIssuance_7') }}
+            <img class="mode-card__art mode-card__art--curve" src="@/assets/imgs/payfi/fair-launch-card.svg" alt="" />
+            <h3>{{ _t18('coinIssuance_8') }}</h3>
+            <p class="mode-card__desc">
+              {{ isZh ? '平等参与 · 自动建池' : `${_t18('coinIssuance_11')} · ${_t18('coinIssuance_12')}` }}
+            </p>
+          </article>
+
+          <article class="mode-card mode-card--single" @click="router.push('/createCoin')">
+            <div class="mode-card__top">
+              <span class="mode-card__badge">{{ isZh ? '一次铸造' : _t18('coinIssuance_3') }}</span>
+              <span class="mode-card__arrow" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.5 6H9.5M9.5 6L6.5 3M9.5 6L6.5 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
             </div>
-          </div>
-          <div
-            :class="[isMobile ? 'flex-grow px-[20px] py-[20px] mt-[12px] md:mt-[10px]' : 'h-[233px] px-[28px] py-[28px] mt-[16px]', 'c-white flex flex-col', isMobile ? 'card-bg10' : 'card-bg6']"
-          >
-            <span :class="isMobile ? 'text-[20px]' : 'text-24px'"> {{ _t18('coinIssuance_8') }}</span>
-            <div :class="isMobile ? 'mt-[12px]' : 'mt-15px'">
-              <div class="flex items-center mb-4px">
-                <img
-                  src="@/assets/imgs/dh.png"
-                  alt=""
-                  class="w-[14px] h-[14px]"
-                />
-                <span class="ml-[6px] text-sm">{{ _t18('coinIssuance_9') }}</span>
-              </div>
-              <div class="flex items-center mb-4px">
-                <img
-                  src="@/assets/imgs/dh.png"
-                  alt=""
-                  class="w-[14px] h-[14px]"
-                />
-                <span class="ml-[6px] text-sm">{{ _t18('coinIssuance_10') }}</span>
-              </div>
-              <div class="flex items-center mb-4px">
-                <img
-                  src="@/assets/imgs/dh.png"
-                  alt=""
-                  class="w-[14px] h-[14px]"
-                />
-                <span class="ml-[6px] text-sm">{{ _t18('coinIssuance_11') }}</span>
-              </div>
-            </div>
-            <div
-              class="h-[36px] md:h-[40px] px-[12px] lh-[36px] md:lh-[40px] rounded-[40px] bg-[#5491F7] c-white text-sm md:text-sm w-fit cursor-pointer mt-8px md:mt-8px"
-              @click="router.push('/createLaunch')"
-            >
-              {{ _t18('coinIssuance_12') }}
-            </div>
-          </div>
+            <img class="mode-card__art mode-card__art--cube" src="@/assets/imgs/payfi/single-mint-cube.svg" alt="" />
+            <h3>{{ _t18('coinIssuance_3') }}</h3>
+            <p class="mode-card__desc">
+              {{ isZh ? '自由分配 · 即刻发行' : `${_t18('coinIssuance_5')} · ${_t18('coinIssuance_4')}` }}
+            </p>
+          </article>
         </div>
-        <div :class="isMobile ? 'mt-[12px] flex-grow' : 'mt-[16px]'" class="flex items-center">
-          <div :class="isMobile ? 'h-[80px]' : 'h-[84px]'" class="flex-1 flex flex-col items-center justify-center rounded-[24px] card-bg3">
-            <span :class="isMobile ? 'text-[18px]' : 'text-[22px]'" class="fw-bold">{{ TokenCount || 0 }} </span>
-            <span class="text-sm md:text-sm">{{ _t18('coinIssuance_13') }}</span>
+
+        <div class="stat-bar">
+          <div class="stat-bar__item">
+            <strong>{{ TokenCount || 0 }}</strong>
+            <span>{{ _t18('coinIssuance_13') }}</span>
           </div>
-          <div :class="isMobile ? 'h-[80px] ml-[10px]' : 'h-[84px] ml-[15px]'" class="flex-1 flex flex-col items-center justify-center rounded-[24px] card-bg2">
-            <span :class="isMobile ? 'text-[18px]' : 'text-[22px]'" class="fw-bold">{{ MarketCap }} </span>
-            <span class="text-sm md:text-sm">{{ _t18('coinIssuance_14') }} BTC</span>
+          <div class="stat-bar__divider" />
+          <div class="stat-bar__item">
+            <strong>{{ MarketCap }}</strong>
+            <span>{{ _t18('coinIssuance_14') }} BTC</span>
           </div>
         </div>
       </template>
-      <div v-if="curIdx === 1" class="mt-[12px] md:mt-[16px]">
-        <template v-if="FairLaunch.length > 0">
-          <div
+
+      <div v-else class="project-list">
+        <template v-if="FairLaunch.length > 0 || TokenList.length > 0">
+          <article
             v-for="(item, index) in FairLaunch"
-            :key="index"
-            :class="[isMobile ? 'h-[180px] p-[12px]' : 'h-[216px] p-[16px]', 'rounded-[12px] bg-[#FFFFFF] shadow-[0px_4px_20px_-6px_rgba(0,0,0,0.06),_0px_0px_0px_1px_rgba(0,0,0,0.03)]']"
+            :key="'fair-' + index"
+            class="project-card"
           >
-            <div
-              :class="[isMobile ? 'h-[150px]' : 'h-[186px]', 'c-#111827 flex flex-col justify-between']"
-            >
-              <div class="flex justify-between">
-                <span :class="isMobile ? 'text-base' : 'text-lg'" class="fw-600">{{ item.tokenInfo.name }}</span>
-                <span class="text-xs c-#597EF7">{{ _t18('coinIssuance_8') }}</span>
-              </div>
-              <div :class="isMobile ? 'gap-x-[10px]' : 'gap-x-[20px]'" class="flex">
-                <div :class="isMobile ? 'h-[60px]' : 'h-[80px]'" class="bg-[#F6F8FE] flex-1 rounded-[16px] flex items-center c-[#284DDF]">
-                  <img src="@/assets/imgs/Frame21472235.png" :class="isMobile ? 'w-[36px] h-[36px] ml-6px' : 'w-[48px] h-[48px] ml-8px'" alt="">
-                  <div class="flex flex-col justify-center items-center" :class="isMobile ? 'ml-6px' : 'ml-8px'">
-                    <span :class="isMobile ? 'text-[12px]' : 'text-[14px]'" class="text-#111111 fw-600">{{ getSixDecimalPlaces(item.fundingPercent) }}%</span>
-                    <span class="text-10px c-#9CA4AB mt-5px">{{ _t18('coinIssuance_15') }}</span>
-                  </div>
-                </div>
-                <div :class="isMobile ? 'h-[60px]' : 'h-[80px]'" class="bg-[#F6F8FE] flex-1 rounded-[16px] flex items-center c-[#284DDF]">
-                  <img src="@/assets/imgs/Frame2147223553.png" :class="isMobile ? 'w-[36px] h-[36px] ml-6px' : 'w-[48px] h-[48px] ml-8px'" alt="">
-                  <div class="flex flex-col justify-center items-center" :class="isMobile ? 'ml-6px' : 'ml-8px'">
-                    <span :class="isMobile ? 'text-[12px]' : 'text-[14px]'" class="text-#111111 fw-600">{{ getSixDecimalPlaces(Number(item.icrc1_total)) }}</span>
-                    <span class="text-10px c-#9CA4AB mt-5px">{{ _t18('coinIssuance_16') }}</span>
-                  </div>
+            <div class="project-card__head">
+              <div class="project-card__identity">
+                <img
+                  v-if="item.tokenInfo?.iconUrl?.[0]"
+                  :src="item.tokenInfo.iconUrl[0]"
+                  alt=""
+                />
+                <div v-else class="project-card__avatar">{{ (item.tokenInfo.name || '?').slice(0, 1) }}</div>
+                <div>
+                  <h4>{{ item.tokenInfo.name }}</h4>
+                  <p>{{ _t18('coinIssuance_8') }} · {{ _t18('coinIssuance_38') }}</p>
                 </div>
               </div>
-              <div
-                :class="[isMobile ? 'h-[40px] mt-[12px]' : 'h-[48px] mt-[20px]', 'text-center lh-[40px] md:lh-[48px] btn-bg rounded-[24px] btn-bg cursor-pointer text-#FFFFFF fw-600']"
-                @click="getDetails(item)"
+              <span
+                class="project-card__status"
+                :class="Number(item.fundingPercent) >= 100 ? 'is-done' : 'is-live'"
               >
-                {{ _t18('coinIssuance_17') }}
+                {{ Number(item.fundingPercent) >= 100 ? (isZh ? '已完成' : 'Done') : (isZh ? '进行中' : 'Live') }}
+              </span>
+            </div>
+
+            <div class="project-card__amount">
+              {{ getSixDecimalPlaces(Number(item.icrc1_total)) }}
+              <em>{{ item.tokenInfo.symbol || item.tokenInfo.name }}</em>
+            </div>
+
+            <div class="project-card__progress">
+              <div class="project-card__progress-top">
+                <span>{{ _t18('coinIssuance_16') }}</span>
+                <strong>{{ getSixDecimalPlaces(item.fundingPercent) }}%</strong>
+              </div>
+              <div class="project-card__bar">
+                <i
+                  :style="{ width: Math.min(100, Number(item.fundingPercent) || 0) + '%' }"
+                  :class="{ 'is-done': Number(item.fundingPercent) >= 100 }"
+                />
               </div>
             </div>
-          </div>
+
+            <button type="button" class="project-card__btn" @click="getDetails(item)">
+              {{ _t18('coinIssuance_17') }}
+            </button>
+          </article>
+
+          <article
+            v-for="(vtem, indexa) in TokenList"
+            :key="'single-' + indexa"
+            class="project-card"
+          >
+            <div class="project-card__head">
+              <div class="project-card__identity">
+                <img
+                  v-if="vtem.tokenInfo?.iconUrl?.[0]"
+                  :src="vtem.tokenInfo.iconUrl[0]"
+                  alt=""
+                />
+                <div v-else class="project-card__avatar">{{ (vtem.tokenInfo.name || '?').slice(0, 1) }}</div>
+                <div>
+                  <h4>{{ vtem.tokenInfo.name }}</h4>
+                  <p>{{ _t18('coinIssuance_18') }}</p>
+                </div>
+              </div>
+              <span class="project-card__status is-done">{{ _t18('coinIssuance_18') }}</span>
+            </div>
+
+            <div class="project-card__amount">
+              {{ satoshiToBTC(Number(vtem.tokenInfo.max_supply)) }}
+              <em>{{ vtem.tokenInfo.symbol || vtem.tokenInfo.name }}</em>
+            </div>
+
+            <div class="project-card__progress">
+              <div class="project-card__progress-top">
+                <span>{{ _t18('coinIssuance_19') }}</span>
+                <strong>100%</strong>
+              </div>
+              <div class="project-card__bar">
+                <i class="is-done" style="width: 100%" />
+              </div>
+            </div>
+          </article>
         </template>
-        <div
-          v-else
-          class="empty-record-card"
-        >
-          <div class="empty-record-icon">
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-              <path d="M34 18V10a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v24a2 2 0 0 0 2 2h6" stroke="#A0AEC0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M18 30h20M18 22h20M18 14h8" stroke="#C7D2FE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="24" y="24" width="18" height="18" rx="4" stroke="#4F46E5" stroke-width="2.5"/>
-              <path d="M30 33h6" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-          </div>
+
+        <div v-else class="empty-record-card">
+          <img class="empty-record-img" src="@/assets/imgs/payfi/empty-record.png" alt="" />
           <p class="empty-record-title">{{ _t18('coinIssuance_67') }}</p>
           <p class="empty-record-desc">{{ _t18('fluidity_12') }}</p>
         </div>
-        <div
-          v-for="(vtem, indexa) in TokenList"
-          :key="indexa"
-          :class="[isMobile ? 'h-[160px] mt-[10px] p-[12px]' : 'h-[216px] mt-[16px] p-[16px]', 'rounded-[12px] bg-[#FFFFFF] shadow-[0px_4px_20px_-6px_rgba(0,0,0,0.06),_0px_0px_0px_1px_rgba(0,0,0,0.03)]']"
-        >
-          <div
-            :class="[isMobile ? 'h-[130px]' : 'h-[166px]', 'c-#111827 flex flex-col justify-between']"
-          >
-            <div class="flex justify-between">
-              <span :class="isMobile ? 'text-lg' : 'text-24px'" class="fw-600">{{ vtem.tokenInfo.name }}</span>
-              <span class="text-xs c-#597EF7">{{ _t18('coinIssuance_18') }}</span>
-            </div>
-            <div :class="isMobile ? 'gap-x-[10px]' : 'gap-x-[20px]'" class="flex">
-              <div :class="isMobile ? 'h-[60px] pl-6px' : 'h-[80px] pl-8px'" class="bg-[#F6F8FE] flex-1 rounded-[16px] flex items-center c-[#B633DE]">
-                <img src="@/assets/imgs/Frame21472235.png" :class="isMobile ? 'w-[36px] h-[36px]' : 'w-[48px] h-[48px]'" alt="">
-                <div class="flex flex-col justify-center items-center" :class="isMobile ? 'ml-6px' : 'ml-8px'">
-                  <span :class="isMobile ? 'text-[12px]' : 'text-[14px]'" class="text-#111111 fw-600">{{ satoshiToBTC(Number(vtem.tokenInfo.max_supply)) }}</span>
-                  <span class="text-10px c-#9CA4AB mt-5px">{{ _t18('coinIssuance_19') }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- <div class="h-[56px] mt-[20px] text-center lh-[56px] btn-bg rounded-[16px] btn-bg cursor-pointer"
-            @click="router.push('/launchComplete')">
-            查看详情
-          </div> -->
-        </div>
       </div>
     </div>
+
     <VTabBar v-if="isMobile" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useScreen } from '@/hooks/useScreen.js'
 import VMenu from '@/components/VMenu/index.vue'
 import VTabBar from '@/components/VTabBar/index.vue'
 import VNavBar from '@/components/VNavBar/index.vue'
 import { useRouter } from 'vue-router'
 import useWeb3 from '@/hooks/useWeb3.js'
-const { BTCCharge, satoshiToBTC, btcToSatoshi, ModelContract, getSixDecimalPlaces, TokenIDR } = useWeb3()
+const { satoshiToBTC, ModelContract, getSixDecimalPlaces, TokenIDR } = useWeb3()
 import { Principal } from '@dfinity/principal'
 import { ElMessage } from 'element-plus'
 import { useAddressCounterStore } from '@/stores/user.js'
@@ -210,6 +188,7 @@ const useAddressCounter = useAddressCounterStore()
 import { _t18 } from '@/utils/public.js'
 import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 
 const router = useRouter()
 const { isMobile } = useScreen()
@@ -220,23 +199,20 @@ const curIdx = ref(0)
 const TokenCount = ref(0)
 const MarketCap = ref(0)
 const getDetails = async (item) => {
-  // 检查 canisterId 是否是 Principal 实例
-  if (item.tokenInfo.canisterId instanceof Principal) {
-  } else {
-    item.tokenInfo.canisterId = Principal.fromUint8Array(item.tokenInfo.canisterId._arr) // 转换为 Principal
+  if (!(item.tokenInfo.canisterId instanceof Principal)) {
+    item.tokenInfo.canisterId = Principal.fromUint8Array(item.tokenInfo.canisterId._arr)
   }
 
-  // 确保可以调用 toText()
   const canisterIdText = item.tokenInfo.canisterId.toText()
   if (item.fundingPercent == 100) {
     router.push({
-      path: '/launchComplete', // 路由地址
-      query: { id: canisterIdText, icrc1_total: item.icrc1_total }, // 查询参数
+      path: '/launchComplete',
+      query: { id: canisterIdText, icrc1_total: item.icrc1_total },
     })
   } else {
     router.push({
-      path: '/launching', // 路由地址
-      query: { id: canisterIdText, icrc1_total: item.icrc1_total }, // 查询参数
+      path: '/launching',
+      query: { id: canisterIdText, icrc1_total: item.icrc1_total },
     })
   }
 }
@@ -248,7 +224,7 @@ const getLsit = async () => {
   let getTotalMarketCap = await ModelContractActor.getTotalMarketCap()
 
   TokenCount.value = getTotalTokenCount
-  
+
   MarketCap.value = satoshiToBTC(Number(getTotalMarketCap))
   if (userLsit) {
     TokenList.value = filterByMaxSupply(userLsit, true)
@@ -259,7 +235,6 @@ const getLsit = async () => {
       let icrc1_total = await TokenData.icrc1_total_supply()
       FairLaunch.value[index].icrc1_total = satoshiToBTC(Number(icrc1_total))
     }
-    //
   } else {
     ElMessage({
       message: userLsit.err,
@@ -267,15 +242,11 @@ const getLsit = async () => {
     })
   }
 }
-//传入false公平发射反之就是单笔
 const filterByMaxSupply = (data, isEqual) => {
   return data.filter((item) => {
-    // 确保 tokenInfo 和 tokenState 存在
     const collateral = Number(item.tokenInfo?.collateral)
     const tokenState = item.tokenInfo?.tokenState
-    // 确保 tokenState 是对象，获取其第一个键
     const firstKey = tokenState && typeof tokenState === 'object' ? Object.keys(tokenState)[0] : null
-    // 根据 isEqual 参数判断筛选条件
     return isEqual ? firstKey === 'Trading' && collateral === 0 : firstKey !== 'Trading' || collateral !== 0
   })
 }
@@ -283,84 +254,376 @@ onMounted(() => {
   getLsit()
 })
 </script>
+
 <style scoped lang="scss">
-.tab {
-  // background: rgba(255, 255, 255, 0.75); 
-    border-radius: 18px;
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
+.launch-page {
+  min-height: 100vh;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  @media (min-width: 768px) {
+    background: #f7f8fb;
+  }
 }
 
-.card-bg5 {
-  background: url('@/assets/imgs/card-bg5.png') 0 0 / 100% 100% no-repeat;
+.launch-body {
+  width: 100%;
+  max-width: 1280px;
+  margin: 8px auto 0;
+  padding: 0 16px 16px;
+  box-sizing: border-box;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  @media (min-width: 768px) {
+    width: 100%;
+    margin: 28px auto 40px;
+    padding: 28px 32px 36px;
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid rgba(16, 24, 40, 0.06);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+  }
 }
 
-.card-bg9 {
-  background: url('@/assets/imgs/card-bg9.png') 0 0 / 100% 100% no-repeat;
+.launch-tabs {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  padding: 6px 2px 4px;
 }
 
-.card-bg6 {
-  background: url('@/assets/imgs/card-bg6.png') 0 0 / 100% 100% no-repeat;
+.launch-tabs__item {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #c0c4cc;
+  cursor: pointer;
+  line-height: 1.2;
+
+  &.is-active {
+    color: #111;
+    font-weight: 800;
+  }
 }
 
-.card-bg10 {
-  background: url('@/assets/imgs/card-bg10.png') 0 0 / 100% 100% no-repeat;
+.mode-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
 }
 
-.card-bg2 {
-  background: url('@/assets/imgs/card-bg2.png') 0 0 / 100% 100% no-repeat;
+.mode-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border-radius: 20px;
+  padding: 12px 10px 14px;
+  color: #fff;
+  overflow: hidden;
+  min-height: 156px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
 }
 
-.card-bg3 {
-  background: url('@/assets/imgs/card-bg3.png') 0 0 / 100% 100% no-repeat;
+.mode-card--fair {
+  background: linear-gradient(165deg, #5b8cff 0%, #3b5ded 48%, #2f4fd0 100%);
 }
 
-.card-bg7 {
-  background: url('@/assets/imgs/card-bg7.png') 0 0 / 100% 100% no-repeat;
+.mode-card--single {
+  background: linear-gradient(165deg, #2a3148 0%, #171d2f 58%, #0f1422 100%);
 }
 
-.card-bg11 {
-  background: url('@/assets/imgs/card-bg11.png') 0 0 / 100% 100% no-repeat;
+.mode-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
 }
 
-.card-bg8 {
-  background: url('@/assets/imgs/card-bg8.png') 0 0 / 100% 100% no-repeat;
+.mode-card__badge {
+  max-width: calc(100% - 32px);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.card-bg12 {
-  background: url('@/assets/imgs/card-bg12.png') 0 0 / 100% 100% no-repeat;
+.mode-card__arrow {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.mode-card__art {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mode-card__art--curve {
+  left: 4px;
+  right: 4px;
+  top: 40px;
+  width: calc(100% - 8px);
+  max-height: 72px;
+  object-fit: contain;
+  opacity: 0.95;
+}
+
+.mode-card__art--cube {
+  right: 0;
+  top: 34px;
+  width: 72%;
+  max-width: 96px;
+  max-height: 88px;
+  object-fit: contain;
+}
+
+.mode-card h3 {
+  margin: auto 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  position: relative;
+  z-index: 2;
+}
+
+.mode-card__desc {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  opacity: 0.88;
+  position: relative;
+  z-index: 2;
+  word-break: break-word;
+}
+
+.stat-bar {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 16px 8px;
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid #eef1f6;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.stat-bar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  strong {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  span {
+    font-size: 12px;
+    color: #8e8e93;
+  }
+}
+
+.stat-bar__divider {
+  width: 1px;
+  height: 36px;
+  background: #e5e7eb;
+}
+
+.project-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #eef1f6;
+  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.06);
+  padding: 16px;
+}
+
+.project-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  img,
+  .project-card__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #8e8e93;
+  }
+}
+
+.project-card__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef3ff;
+  color: #3b5ded;
+  font-weight: 700;
+}
+
+.project-card__status {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.is-live {
+    background: #eef3ff;
+    color: #3b5ded;
+  }
+
+  &.is-done {
+    background: #e8f8ef;
+    color: #12b76a;
+  }
+}
+
+.project-card__amount {
+  margin-top: 14px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #111;
+
+  em {
+    font-style: normal;
+    font-size: 14px;
+    color: #8e8e93;
+    margin-left: 4px;
+  }
+}
+
+.project-card__progress {
+  margin-top: 14px;
+}
+
+.project-card__progress-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #8e8e93;
+  margin-bottom: 8px;
+
+  strong {
+    color: #111;
+  }
+}
+
+.project-card__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #eef1f6;
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #3b5ded;
+
+    &.is-done {
+      background: #12b76a;
+    }
+  }
+}
+
+.project-card__btn {
+  margin-top: 14px;
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: #f3f4f8;
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .empty-record-card {
-  min-height: 216px;
-  border-radius: 12px;
+  min-height: 240px;
+  border-radius: 18px;
   background: #f9fafb;
   border: 1px dashed #dbe3f3;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  color: #475569;
+  gap: 10px;
+  padding: 24px;
 }
 
-.empty-record-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: #eef2ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.empty-record-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
 }
 
 .empty-record-title {
+  margin: 0;
   font-size: 16px;
   font-weight: 600;
   color: #111827;
 }
 
 .empty-record-desc {
+  margin: 0;
   font-size: 13px;
   color: #6b7280;
 }

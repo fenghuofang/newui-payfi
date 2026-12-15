@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="343" height="192" viewBox="0 0 343 192" fill="none">
+<title>公平发射曲线</title>
+  <defs>
+    
+    
+    <linearGradient id="v2-bl-area" x1="0" y1="36" x2="0" y2="162" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5893ff" stop-opacity="0.42"/>
+      <stop offset="70%" stop-color="#3659df" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#111728" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="v2-bl-stroke" x1="24" y1="158" x2="294" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6b96ff"/>
+      <stop offset="60%" stop-color="#a8c9ff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  
+  
+  
+  
+  <path d="M24 158C124 154 206 118 294 40V160H24V158Z" fill="url(#v2-bl-area)"/>
+  <path d="M24 158C124 154 206 118 294 40" stroke="#5cc8ff" stroke-width="6" stroke-linecap="round" opacity="0.22"/>
+  <path d="M24 158C124 154 206 118 294 40" stroke="url(#v2-bl-stroke)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="176" cy="124" r="5" fill="#162140" stroke="#8db4ff" stroke-width="2"/>
+  <circle cx="294" cy="40" r="14" fill="#5cc8ff" opacity="0.18">
+    <animate attributeName="r" values="10;16;10" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.28;0.08;0.28" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="294" cy="40" r="6" fill="#ffffff" stroke="#5893ff" stroke-width="2"/>
+  <circle cx="24" cy="158" r="4" fill="#ffffff">
+    <animateMotion dur="3.4s" repeatCount="indefinite" path="M0 0 C100 -4 182 -40 270 -118"/>
+  </circle>
+  
+  
+  
+  
+</svg>

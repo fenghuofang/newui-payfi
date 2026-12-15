@@ -1,93 +1,70 @@
 <template>
-  <div class="h-[100vh] overflow-auto bg-#FFF loading-overlay-wrapper">
-    <!-- <LoadingOverlay
-      :visible="loading"
-      label="Loading"
-      caption="Dashboard"
-    /> -->
-    <!-- <VNavBar v-if="isMobile" />
-  <VMenu v-else /> -->
-    <div class="bg-#121212 h-427px rounded-bl-24px rounded-br-24px">
-      <div class="flex items-center pt-20px pl-[24px]">
-        <div>
-          <img class="w-[40px] h-[40px] rounded-[50%]" src="@/assets/imgs/touxiang.png" alt="" />
-        </div>
-        <div class="ml-[15px] min-w-0 flex-1">
-          <div class="flex items-center gap-8px min-w-0">
-            <!-- 二维码 -->
-            <button type="button"
-              class="inline-flex shrink-0 items-center justify-center border-none bg-transparent p-0 cursor-pointer text-12px c-#78828A hover:c-white"
-              :title="_t18('my_27')" @click="walletQrVisible = true">
-              <van-icon name="qr" size="30" />
-              <!-- <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"
-                aria-hidden="true">
-                <path
-                  d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm6-2h2v2h-2v-2zm4 0h2v2h-2v-2zm0 4h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z" />
-              </svg> -->
-            </button>
-            <span class="min-w-0 truncate text-18px c-white">
-              {{ formatStringWithPlaceholder(walletAddres) }}
-            </span>
-            <el-icon class="shrink-0 cursor-pointer text-18px c-white" @click="CopyClick">
-              <CopyDocument />
-            </el-icon>
-          </div>
-        </div>
-      </div>
-      <div class="my-img m-[24px] h-[204px] p-19px flex justify-between">
-        <div>
-          <p class="text-14px c-white">{{ _t18('my_38') }}</p>
-          <p class="text-24px c-white mt-5px">${{ FROMATNUMBER(totalAssets) }}</p>
-        </div>
-        <div>
-          <img class="w-[40px] h-[40px] rounded-[50%]" src="@/assets/imgs/Wallet_slices1/mg1.png" alt="" />
-        </div>
-      </div>
-      <div class="flex items-center mx-24px">
-        <div class="flex-1 text-center" @click="open('1')">
-          <p class="w-40px mx-auto">
-            <img class="w-40px mx-auto" src="@/assets/imgs/Wallet_slices1/mg2.png" alt="" />
-          </p>
-          <p class="text-center mt-5px">{{ _t18('my_2') }}</p>
-        </div>
-        <div class="flex-1 text-center" @click="open('2')">
-          <p class="w-40px mx-auto">
-            <img class="w-40px mx-auto" src="@/assets/imgs/Wallet_slices1/mg4.png" alt="" />
-          </p>
-          <p class="text-center mt-5px">{{ _t18('my_3') }}</p>
-        </div>
-        <div class="flex-1 text-center" @click="open('3')">
-          <p class="w-40px mx-auto">
-            <img class="w-40px mx-auto" src="@/assets/imgs/Wallet_slices1/mg3.png" alt="" />
-          </p>
-          <p class="text-center mt-5px">{{ _t18('my_25') }}</p>
-        </div>
-        <div class="flex-1 text-center" @click="openMoveDialog">
-          <p class="w-40px mx-auto">
-            <img class="w-[40px] h-[40px]" src="@/assets/imgs/btc_64x64.png" alt="" />
-          </p>
-          <p class="text-center mt-5px">{{ _t18('my_43') }}</p>
-        </div>
-        <div class="flex-1 text-center" @click="open('4')">
-          <p class="w-40px mx-auto">
-            <img class="w-40px mx-auto" src="@/assets/imgs/Wallet_slices1/mg5.png" alt="" />
-          </p>
-          <p class="text-center mt-5px">{{ _t18('my_26') }}</p>
-        </div>
-      </div>
-    </div>
+  <div class="my-page loading-overlay-wrapper">
+    <VNavBar v-if="isMobile" />
+    <VMenu v-else />
 
-    <div class="section-tabs">
-      <button v-for="tab in sectionTabs" :key="tab.key" class="section-tabs__item"
-        :class="{ 'is-active': activeSection === tab.key }" @click="selectSection(tab.key)">
-        {{ tab.label }}
-      </button>
-    </div>
-    <div>
+    <div class="my-wrap">
+      <div class="asset-head">
+        <div class="asset-head__user">
+          <button type="button" class="asset-head__qr" :title="_t18('my_27')" @click="walletQrVisible = true">
+            <van-icon name="contact" size="18" />
+          </button>
+          <div class="asset-head__meta">
+            <strong>Pay Fi {{ isZh ? '资产' : 'Assets' }}</strong>
+            <em>· Bitcoin {{ isZh ? '网络' : 'Network' }}</em>
+          </div>
+          <button type="button" class="asset-head__copy" @click="CopyClick">
+            <el-icon><CopyDocument /></el-icon>
+          </button>
+        </div>
+
+        <p class="asset-head__label">{{ _t18('my_5') }} (USD)</p>
+        <h2 class="asset-head__value">${{ FROMATNUMBER(totalAssets) }}</h2>
+        <div class="asset-head__addr" @click="CopyClick">
+          {{ formatStringWithPlaceholder(walletAddres) }}
+        </div>
+      </div>
+
+      <div class="action-primary">
+        <button type="button" class="action-primary__btn action-primary__btn--dark" @click="open('1')">
+          <span class="action-primary__ico">↓</span>
+          {{ _t18('my_2') }}
+        </button>
+        <button type="button" class="action-primary__btn action-primary__btn--light" @click="open('2')">
+          <span class="action-primary__ico">↑</span>
+          {{ _t18('my_3') }}
+        </button>
+      </div>
+
+      <div class="action-secondary">
+        <button type="button" @click="open('3')">{{ _t18('my_25') }}</button>
+        <button type="button" @click="openMoveDialog">{{ _t18('my_43') }}</button>
+        <button type="button" @click="open('4')">{{ _t18('my_26') }}</button>
+        <button type="button" @click="router.push('/shineUpon')">{{ _t18('header_2') }}</button>
+      </div>
+
+      <div class="section-tabs">
+        <button
+          v-for="tab in sectionTabs"
+          :key="tab.key"
+          class="section-tabs__item"
+          :class="{ 'is-active': activeSection === tab.key }"
+          @click="selectSection(tab.key)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
       <div class="section-card">
         <div class="section-card__header">
-          <span class="section-card__title">{{ currentSectionTitle }}</span>
+          <div class="section-card__title-wrap">
+            <span class="section-card__title">{{ currentSectionTitle }}</span>
+            <span v-if="activeSection === 'holdings'" class="section-card__count">
+              {{ displayedPositions.length + 2 }}
+            </span>
+          </div>
           <div v-if="activeSection === 'holdings'" class="section-card__actions">
+            <span class="section-card__hint">{{ isZh ? '数量 / 估值' : 'Qty / Value' }}</span>
             <button class="section-card__action section-card__action--ghost" @click="goLvClaimPage">
               {{ _t18('my_33') }} LV
             </button>
@@ -111,17 +88,11 @@
                   <img src="@/assets/imgs/ckbtc_logo.svg" alt="CKBTC" class="portfolio-avatar" />
                   <div>
                     <p class="portfolio-name">BTC</p>
-                    <p class="portfolio-symbol">BTC</p>
+                    <p class="portfolio-symbol">Wallet BTC</p>
                   </div>
                 </div>
-                <div class="crypto-chart">
-                  <svg width="70" height="25" viewBox="0 0 66 33" fill="none">
-                    <path :d="generateChartPath(null)" :stroke="getChangeColor(null)" stroke-width="2" fill="none"
-                      stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </div>
                 <div class="portfolio-stats">
-                  <p class="portfolio-value">{{ FROMATNUMBER(balanceWalletBTC) }} </p>
+                  <p class="portfolio-value">{{ FROMATNUMBER(balanceWalletBTC) }}</p>
                   <button
                     type="button"
                     class="portfolio-transfer"
@@ -137,180 +108,214 @@
                   <img src="@/assets/imgs/BTC.png" alt="BTC" class="portfolio-avatar" />
                   <div>
                     <p class="portfolio-name">BTC</p>
-                    <p class="portfolio-symbol">BTC</p>
+                    <p class="portfolio-symbol">ckBTC</p>
                   </div>
                 </div>
-                <div class="crypto-chart">
-                  <svg width="70" height="25" viewBox="0 0 66 33" fill="none">
-                    <path :d="generateChartPath(null)" :stroke="getChangeColor(null)" stroke-width="2" fill="none"
-                      stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </div>
                 <div class="portfolio-stats">
-                  <p class="portfolio-value">{{ FROMATNUMBER(balanceBTC) }} </p>
+                  <p class="portfolio-value">{{ FROMATNUMBER(balanceBTC) }}</p>
+                  <p class="portfolio-sub">
+                    ${{ FROMATNUMBER((Number(balanceBTC) * Number(btcPrice) || 0).toFixed(2)) }}
+                  </p>
                 </div>
               </div>
-              <div class="portfolio-item" v-for="(item, index) in displayedPositions"
+              <div
+                class="portfolio-item"
+                v-for="(item, index) in displayedPositions"
                 :key="`${item.tokenInfoExtended?.tokenInfo?.name || 'token'}-${index}`"
-                @click="openTokenTransactionRecords(item)">
+                @click="openTokenTransactionRecords(item)"
+              >
                 <div class="portfolio-token">
-                  <img v-if="item.tokenInfoExtended.tokenInfo.iconUrl[0]"
-                    :src="item.tokenInfoExtended.tokenInfo.iconUrl[0]" alt="" class="portfolio-avatar" />
-                  <div v-else
-                    class="crypto-icon-placeholder portfolio-avatar text-14px text-#111111 font-bold leading-none flex items-center justify-center">
+                  <img
+                    v-if="item.tokenInfoExtended.tokenInfo.iconUrl[0]"
+                    :src="item.tokenInfoExtended.tokenInfo.iconUrl[0]"
+                    alt=""
+                    class="portfolio-avatar"
+                  />
+                  <div
+                    v-else
+                    class="crypto-icon-placeholder portfolio-avatar text-14px text-#111111 font-bold leading-none flex items-center justify-center"
+                  >
                     {{ transformFirstChar(item.tokenInfoExtended.tokenInfo.name) }}
                   </div>
                   <div>
-                    <p class="portfolio-name">{{ item.tokenInfoExtended.tokenInfo.name }}</p>
-                    <p class="portfolio-symbol">{{ item.tokenInfoExtended.tokenInfo.symbol }}</p>
+                    <p class="portfolio-name">
+                      {{ item.tokenInfoExtended.tokenInfo.symbol || item.tokenInfoExtended.tokenInfo.name }}
+                    </p>
+                    <p class="portfolio-symbol">{{ item.tokenInfoExtended.tokenInfo.name }}</p>
                   </div>
                 </div>
-                <div class="crypto-chart">
-                  <svg width="70" height="25" viewBox="0 0 66 33" fill="none">
-                    <path :d="generateChartPath(item.kline7d || item.tokenInfoExtended?.kline7d)"
-                      :stroke="getChangeColor(item.kline7d || item.tokenInfoExtended?.kline7d)" stroke-width="2"
-                      fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </div>
                 <div class="portfolio-stats">
-                  <p class="portfolio-value">{{ FROMATNUMBER(satoshiToBTC(item.balance.toString())) }} </p>
-                  <p class="portfolio-change"
-                    :class="{ positive: getDisplayPrice5m(item) > 0, negative: getDisplayPrice5m(item) < 0 }">
+                  <p class="portfolio-value">{{ FROMATNUMBER(satoshiToBTC(item.balance.toString())) }}</p>
+                  <p
+                    class="portfolio-change"
+                    :class="{ positive: getDisplayPrice5m(item) > 0, negative: getDisplayPrice5m(item) < 0 }"
+                  >
                     <span v-if="getDisplayPrice5m(item) > 0">+</span>{{ getDisplayPrice5m(item) }}%
                   </p>
                 </div>
               </div>
-
             </div>
           </template>
 
           <template v-else-if="activeSection === 'favorites'">
-            <div v-if="myCollect.length" class="token-table">
-              <div class="token-table__head">
-                <div class="token-table__cell token-table__cell--token">{{ _t18('trade_1') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('coinIssuance_14') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('my_82') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('my_83') }}</div>
-                <div class="token-table__cell text-right">{{ _t18('my_84') }}</div>
-              </div>
-              <div class="token-table__row" v-for="Vitem in myCollect" :key="Vitem">
-                <div class="token-table__cell token-table__cell--token">
-                  <img v-if="Vitem.tokenInfo.iconUrl[0]" :src="Vitem.tokenInfo.iconUrl[0]" alt=""
-                    class="table-avatar" />
-                  <div v-else
-                    class="crypto-icon-placeholder table-avatar text-14px text-#111111 font-bold leading-none flex items-center justify-center">
+            <div v-if="myCollect.length" class="fav-list">
+              <div class="fav-item" v-for="Vitem in myCollect" :key="Vitem">
+                <div class="fav-item__left">
+                  <img
+                    v-if="Vitem.tokenInfo.iconUrl[0]"
+                    :src="Vitem.tokenInfo.iconUrl[0]"
+                    alt=""
+                    class="fav-item__avatar"
+                  />
+                  <div
+                    v-else
+                    class="crypto-icon-placeholder fav-item__avatar text-14px text-#111111 font-bold leading-none flex items-center justify-center"
+                  >
                     {{ transformFirstChar(Vitem.tokenInfo.name) }}
                   </div>
                   <div>
-                    <p class="token-name">{{ Vitem.tokenInfo.name }}</p>
-                    <p class="token-meta">{{ getTempYearMonthDay(Number(Vitem.tokenInfo.created_time) / 1000000) }}</p>
-                  </div>
-                </div>
-                <div class="token-table__cell text-center">{{ formatTVL(Vitem.marketcap) }}</div>
-                <div class="token-table__cell text-center">
-                  <span :class="getPercentageColor(Vitem.price1h)"> <span v-if="Vitem.price1h > 0">+</span>{{
-                    Vitem.price1h }}% </span>
-                </div>
-                <div class="token-table__cell text-center">
-                  <span :class="getPercentageColor(Vitem.price6h)"> <span v-if="Vitem.price6h > 0">+</span>{{
-                    Vitem.price6h }}% </span>
-                </div>
-                <div class="token-table__cell text-right">
-                  <span :class="getPercentageColor(Vitem.price24h)"> <span v-if="Vitem.price24h > 0">+</span>{{
-                    Vitem.price24h }}% </span>
-                </div>
-              </div>
-            </div>
-            <p v-else class="empty-state">
-              {{ _t18('fluidity_12') }}
-            </p>
-          </template>
-
-          <template v-else-if="activeSection === 'issuance'">
-            <div v-if="myCoinIssuance.length" class="token-table">
-              <div class="token-table__head">
-                <div class="token-table__cell token-table__cell--token">{{ _t18('trade_1') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('coinIssuance_14') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('my_82') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('my_83') }}</div>
-                <div class="token-table__cell text-right">{{ _t18('my_84') }}</div>
-              </div>
-              <div class="token-table__row" v-for="Coiitem in myCoinIssuance" :key="Coiitem">
-                <div class="token-table__cell token-table__cell--token">
-                  <img v-if="Coiitem.tokenInfo.iconUrl[0]" :src="Coiitem.tokenInfo.iconUrl[0]" alt=""
-                    class="table-avatar" />
-                  <div v-else
-                    class="crypto-icon-placeholder table-avatar text-14px text-#111111 font-bold leading-none flex items-center justify-center">
-                    {{ transformFirstChar(Coiitem.tokenInfo.name) }}
-                  </div>
-                  <div>
-                    <p class="token-name">{{ Coiitem.tokenInfo.name }}</p>
-                    <p class="token-meta">{{ getTempYearMonthDay(Number(Coiitem.tokenInfo.created_time) / 1000000) }}
+                    <p class="fav-item__name">
+                      {{ Vitem.tokenInfo.symbol || Vitem.tokenInfo.name }}
+                    </p>
+                    <p class="fav-item__meta">
+                      {{ formatTVL(Vitem.marketcap) }} ·
+                      {{ getTempYearMonthDay(Number(Vitem.tokenInfo.created_time) / 1000000) }}
                     </p>
                   </div>
                 </div>
-                <div class="token-table__cell text-center">{{ formatTVL(Coiitem.marketcap) }}</div>
-                <div class="token-table__cell text-center">
-                  <span :class="getPercentageColor(Coiitem.price1h)"> <span v-if="Coiitem.price1h > 0">+</span>{{
-                    Coiitem.price1h }}% </span>
-                </div>
-                <div class="token-table__cell text-center">
-                  <span :class="getPercentageColor(Coiitem.price6h)"> <span v-if="Coiitem.price6h > 0">+</span>{{
-                    Coiitem.price6h }}% </span>
-                </div>
-                <div class="token-table__cell text-right">
-                  <span :class="getPercentageColor(Coiitem.price24h)"> <span v-if="Coiitem.price24h > 0">+</span>{{
-                    Coiitem.price24h }}% </span>
+                <div class="fav-item__right">
+                  <span
+                    class="fav-item__badge"
+                    :class="{
+                      up: Vitem.price24h > 0,
+                      down: Vitem.price24h < 0,
+                    }"
+                  >
+                    <span v-if="Vitem.price24h > 0">+</span>{{ Vitem.price24h }}%
+                  </span>
                 </div>
               </div>
             </div>
-            <p v-else class="empty-state">
-              {{ _t18('fluidity_12') }}
-            </p>
+            <div v-else class="empty-state">
+              <img class="empty-state__img" src="@/assets/imgs/payfi/empty-record.png" alt="" />
+              <p class="empty-state__title">{{ isZh ? '暂无记录' : _t18('fluidity_12') }}</p>
+              <p class="empty-state__desc">
+                {{ isZh ? '你的资产与参与记录会显示在这里。' : 'Your assets and activity will show up here.' }}
+              </p>
+            </div>
+          </template>
+
+          <template v-else-if="activeSection === 'issuance'">
+            <div v-if="myCoinIssuance.length" class="fav-list">
+              <div class="fav-item" v-for="Coiitem in myCoinIssuance" :key="Coiitem">
+                <div class="fav-item__left">
+                  <img
+                    v-if="Coiitem.tokenInfo.iconUrl[0]"
+                    :src="Coiitem.tokenInfo.iconUrl[0]"
+                    alt=""
+                    class="fav-item__avatar"
+                  />
+                  <div
+                    v-else
+                    class="crypto-icon-placeholder fav-item__avatar text-14px text-#111111 font-bold leading-none flex items-center justify-center"
+                  >
+                    {{ transformFirstChar(Coiitem.tokenInfo.name) }}
+                  </div>
+                  <div>
+                    <p class="fav-item__name">
+                      {{ Coiitem.tokenInfo.symbol || Coiitem.tokenInfo.name }}
+                    </p>
+                    <p class="fav-item__meta">
+                      {{ formatTVL(Coiitem.marketcap) }} ·
+                      {{ getTempYearMonthDay(Number(Coiitem.tokenInfo.created_time) / 1000000) }}
+                    </p>
+                  </div>
+                </div>
+                <div class="fav-item__right">
+                  <span
+                    class="fav-item__badge"
+                    :class="{
+                      up: Coiitem.price24h > 0,
+                      down: Coiitem.price24h < 0,
+                    }"
+                  >
+                    <span v-if="Coiitem.price24h > 0">+</span>{{ Coiitem.price24h }}%
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div v-else class="empty-state">
+              <img class="empty-state__img" src="@/assets/imgs/payfi/empty-record.png" alt="" />
+              <p class="empty-state__title">{{ isZh ? '暂无记录' : _t18('fluidity_12') }}</p>
+              <p class="empty-state__desc">
+                {{ isZh ? '你的资产与参与记录会显示在这里。' : 'Your assets and activity will show up here.' }}
+              </p>
+            </div>
           </template>
 
           <template v-else>
-            <div v-if="management.length" class="token-table">
-              <div class="token-table__head">
-                <div class="token-table__cell token-table__cell--token">{{ _t18('trade_1') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('coinIssuance_14') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('my_9') }}</div>
-                <div class="token-table__cell text-center">{{ _t18('my_10') }}</div>
-                <div class="token-table__cell text-right">{{ _t18('trade_5') }}</div>
-              </div>
-              <div class="token-table__row" v-for="manaitem in management" :key="manaitem">
-                <div class="token-table__cell token-table__cell--token">
-                  <img v-if="manaitem.tokenInfoExtended.tokenInfo.iconUrl[0]"
-                    :src="manaitem.tokenInfoExtended.tokenInfo.iconUrl[0]" alt="" class="table-avatar" />
-                  <div v-else
-                    class="crypto-icon-placeholder table-avatar text-14px text-#111111 font-bold leading-none flex items-center justify-center">
-                    {{ transformFirstChar(manaitem.tokenInfoExtended.tokenInfo.name) }}
+            <div v-if="management.length" class="lp-cards">
+              <div class="lp-card" v-for="manaitem in management" :key="manaitem">
+                <div class="lp-card__head">
+                  <div class="lp-card__pair">
+                    <div class="lp-card__icons">
+                      <img
+                        v-if="manaitem.tokenInfoExtended.tokenInfo.iconUrl[0]"
+                        :src="manaitem.tokenInfoExtended.tokenInfo.iconUrl[0]"
+                        alt=""
+                      />
+                      <div
+                        v-else
+                        class="crypto-icon-placeholder text-12px text-#111111 font-bold leading-none flex items-center justify-center"
+                      >
+                        {{ transformFirstChar(manaitem.tokenInfoExtended.tokenInfo.name) }}
+                      </div>
+                      <img src="@/assets/imgs/BTC.png" alt="BTC" />
+                    </div>
+                    <div>
+                      <p class="lp-card__name">
+                        {{ manaitem.tokenInfoExtended.tokenInfo.symbol || manaitem.tokenInfoExtended.tokenInfo.name }}
+                        / BTC
+                      </p>
+                      <p class="lp-card__fee">
+                        {{ formatTVL(manaitem.tokenInfoExtended.marketcap) }}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p class="token-name">{{ manaitem.tokenInfoExtended.tokenInfo.name }}</p>
-                    <p class="token-meta">{{
-                      getTempYearMonthDay(Number(manaitem.tokenInfoExtended.tokenInfo.created_time) / 1000000) }}</p>
-                  </div>
-                </div>
-                <div class="token-table__cell text-center">{{ formatTVL(manaitem.tokenInfoExtended.marketcap) }}</div>
-                <div class="token-table__cell text-center">
-                  <p class="table-detail">{{ formatLP(manaitem.lpTokens) }} </p>
-                  <!-- <p class="table-detail mt-4px">{{ satoshiToBTC(Number(manaitem.feeEarningsBtc || 0), 2) }} BTC</p> -->
-                </div>
-                <div class="token-table__cell text-center">
-                  <p class="table-detail">{{ formatRevenue(manaitem.feeEarningsTokens,
-                    manaitem.tokenInfoExtended.tokenInfo.name) }}</p>
-                </div>
-                <div class="token-table__cell text-right">
-                  <button class="manage-button" @click="natofluidity(manaitem)">
+                  <button type="button" class="lp-card__manage" @click="natofluidity(manaitem)">
                     {{ _t18('header_5') }}
                   </button>
                 </div>
+                <div class="lp-card__grid">
+                  <div>
+                    <em>{{ _t18('my_9') }}</em>
+                    <strong>{{ formatLP(manaitem.lpTokens) }}</strong>
+                  </div>
+                  <div>
+                    <em>{{ _t18('my_10') }}</em>
+                    <strong>
+                      {{
+                        formatRevenue(
+                          manaitem.feeEarningsTokens,
+                          manaitem.tokenInfoExtended.tokenInfo.name
+                        )
+                      }}
+                    </strong>
+                  </div>
+                  <div>
+                    <em>{{ _t18('coinIssuance_14') }}</em>
+                    <strong>{{ formatTVL(manaitem.tokenInfoExtended.marketcap) }}</strong>
+                  </div>
+                </div>
               </div>
             </div>
-            <p v-else class="empty-state">
-              {{ _t18('fluidity_12') }}
-            </p>
+            <div v-else class="empty-state">
+              <img class="empty-state__img" src="@/assets/imgs/payfi/empty-record.png" alt="" />
+              <p class="empty-state__title">{{ isZh ? '暂无记录' : _t18('fluidity_12') }}</p>
+              <p class="empty-state__desc">
+                {{ isZh ? '你的资产与参与记录会显示在这里。' : 'Your assets and activity will show up here.' }}
+              </p>
+            </div>
           </template>
         </div>
       </div>
@@ -381,6 +386,7 @@ import { useI18n } from 'vue-i18n'
 import useClipboard from 'vue-clipboard3'
 const { toClipboard } = useClipboard()
 const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || '').startsWith('zh'))
 import LoadingOverlay from '@/components/LoadingOverlay/index.vue'
 import { bkbtcApi } from '@/utils/bkbtcApi.js'
 import { getData, postData } from '@/utils/request.js'
@@ -1134,146 +1140,246 @@ watch(
 </script>
 
 <style scoped lang="scss">
-:deep(.el-tabs__nav-wrap:after) {
-  height: 0px;
+.my-page {
+  min-height: 100vh;
+  background: #fff;
+  color: #111;
+  overflow: auto;
 }
 
-:deep(.el-tabs__item) {
-  padding: 0 10px;
-  color: #6d6c73;
+.my-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px 110px;
 }
 
-:deep(.el-tabs__item.is-active, .el-tabs__item:hover) {
+.asset-head {
+  padding: 8px 0 4px;
+}
+
+.asset-head__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.asset-head__qr,
+.asset-head__copy {
+  border: none;
+  background: transparent;
+  color: #3b59f6;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.asset-head__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+
+  strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 12px;
+    color: #8e8e93;
+  }
+}
+
+.asset-head__label {
+  margin: 0;
+  font-size: 13px;
+  color: #8e8e93;
+}
+
+.asset-head__value {
+  margin: 6px 0 0;
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111;
+}
+
+.asset-head__addr {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #8e8e93;
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.action-primary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.action-primary__btn {
+  height: 48px;
+  border: none;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.action-primary__btn--dark {
+  background: #111;
   color: #fff;
 }
 
-:deep(.el-tabs__active-bar) {
-  background-color: #3c42ff;
+.action-primary__btn--light {
+  background: #eef1f6;
+  color: #111;
 }
 
-.crypto-chart {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-  min-width: 66px;
-  max-width: 35%;
-
-  @media (min-width: 480px) {
-    padding: 0 8px;
-  }
-
-  @media (min-width: 640px) {
-    padding: 0 12px;
-    max-width: 40%;
-  }
-
-  @media (min-width: 768px) {
-    padding: 0 16px;
-    max-width: 48%;
-  }
-
-  svg {
-    width: 66px;
-    height: 33px;
-    display: block;
-    flex-shrink: 0;
-  }
+.action-primary__ico {
+  font-size: 16px;
+  line-height: 1;
 }
 
-.portfolio-item {
-  cursor: pointer;
-  transition: all 0.2s ease;
-  background: rgba(255, 255, 255, 0.75);
-  border-radius: 18px;
-  border: 1px solid rgba(129, 140, 248, 0.25);
-  box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
-}
+.action-secondary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
 
-.portfolio-item:hover {
-  background-color: #f9f9f9;
-}
-
-.portfolio-section {
-  padding: 20px 24px;
+  button {
+    height: 40px;
+    border: none;
+    border-radius: 999px;
+    background: #f5f6f8;
+    color: #111;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 4px;
+  }
 }
 
 .section-tabs {
   display: flex;
-  background: #f8fafc;
-  border-radius: 12px;
-  margin: 0px 12px;
+  gap: 0;
   margin-top: 24px;
-  padding: 4px;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.75);
-  border-radius: 18px;
-  border: 1px solid rgba(129, 140, 248, 0.25);
-  box-shadow: inset 0 4px 12px rgba(99, 102, 241, 0.1);
+  border-bottom: 1px solid #eceef2;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .section-tabs__item {
-  flex: 1;
+  flex: 0 0 auto;
   border: none;
   background: transparent;
-  border-radius: 999px;
-  padding: 10px 8px;
+  padding: 12px 14px;
   font-size: 14px;
-  color: #8e9bae;
+  color: #8e8e93;
   cursor: pointer;
-  transition: all 0.2s;
+  position: relative;
+  white-space: nowrap;
 }
 
 .section-tabs__item.is-active {
-  background: #fff;
   color: #111;
-  font-weight: 600;
-  box-shadow: 0 6px 16px rgba(69, 105, 255, 0.12);
+  font-weight: 700;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: #111;
+  }
 }
 
 .section-card {
-  border-radius: 24px;
-  padding: 24px;
+  padding: 18px 0 0;
 }
 
 .section-card__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.section-card__title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-card__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+}
+
+.section-card__count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #eef1f6;
+  color: #555;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .section-card__actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
-.section-card__title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #111;
+.section-card__hint {
+  font-size: 12px;
+  color: #8e8e93;
 }
 
 .section-card__action {
   border: none;
-  background: #7d41ff;
+  background: #111;
   color: #fff;
   border-radius: 999px;
-  padding: 8px 20px;
+  padding: 6px 12px;
   font-size: 12px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  transition: all 0.3s ease;
+  gap: 6px;
 }
 
 .section-card__action--ghost {
-  background: #ffffff;
-  color: #111111;
-  border: 1px solid #e5e7eb;
+  background: #f5f6f8;
+  color: #111;
 }
 
 .section-card__action:disabled {
@@ -1282,8 +1388,8 @@ watch(
 }
 
 .loading-spinner {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: 2px solid #fff;
   border-radius: 50%;
@@ -1291,61 +1397,72 @@ watch(
 }
 
 @keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
+  to {
     transform: rotate(360deg);
   }
 }
 
-.portfolio-list {
+.portfolio-list,
+.fav-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
-.portfolio-item {
+.portfolio-item,
+.fav-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #f8f9fb;
-  border-radius: 18px;
-  padding: 16px;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f1f4;
+  cursor: pointer;
+  background: transparent;
 }
 
-.portfolio-token {
+.portfolio-token,
+.fav-item__left {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   flex: 1;
 }
 
-.portfolio-avatar {
-  width: 48px;
-  height: 48px;
+.portfolio-avatar,
+.fav-item__avatar {
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
 }
 
-.portfolio-name {
-  font-size: 16px;
+.portfolio-name,
+.fav-item__name {
+  margin: 0;
+  font-size: 15px;
   font-weight: 700;
   color: #111;
 }
 
-.portfolio-symbol {
+.portfolio-symbol,
+.fav-item__meta,
+.portfolio-sub {
+  margin: 3px 0 0;
   font-size: 12px;
-  color: #9ca4ab;
+  color: #8e8e93;
 }
 
-.portfolio-stats {
+.portfolio-stats,
+.fav-item__right {
   text-align: right;
-  min-width: 120px;
+  flex-shrink: 0;
 }
 
 .portfolio-value {
-  font-size: 14px;
+  margin: 0;
+  font-size: 15px;
   font-weight: 700;
   color: #111;
 }
@@ -1353,13 +1470,12 @@ watch(
 .portfolio-transfer {
   margin-top: 6px;
   border: none;
-  background: #7d41ff;
+  background: #111;
   color: #fff;
   border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 12px;
+  padding: 4px 10px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.4;
   cursor: pointer;
 }
 
@@ -1369,118 +1485,263 @@ watch(
 }
 
 .portfolio-change {
+  margin: 4px 0 0;
   font-size: 12px;
-  margin-top: 4px;
-  color: #555;
+  color: #8e8e93;
 }
 
 .portfolio-change.positive {
-  color: #22e238;
+  color: #1f9d55;
 }
 
 .portfolio-change.negative {
   color: #e44949;
 }
 
-.token-table {
-  width: 100%;
-  overflow-x: auto;
-  padding-bottom: 6px;
-}
-
-.token-table__head,
-.token-table__row {
-  display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr) 1fr;
+.fav-item__badge {
+  display: inline-flex;
   align-items: center;
-  padding: 12px 0;
-}
-
-.token-table__head {
-  border-bottom: 1px solid #f0f0f0;
-  color: #9ca4ab;
+  justify-content: center;
+  min-width: 62px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f2f3f5;
+  color: #555;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
-.token-table__row {
-  border-bottom: 1px solid #f5f5f5;
+.fav-item__badge.up {
+  background: #e8f8ee;
+  color: #1f9d55;
 }
 
-.token-table__cell {
-  font-size: 13px;
-  color: #111;
+.fav-item__badge.down {
+  background: #fdecec;
+  color: #e44949;
 }
 
-.token-table__cell--token {
+.lp-cards {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 12px;
 }
 
-.table-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-}
-
-.token-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: #111;
-}
-
-.token-meta {
-  font-size: 10px;
-  color: #9ca4ab;
-}
-
-.table-detail {
-  font-size: 12px;
-  color: #111;
-}
-
-.manage-button {
-  border: 1px solid #7d41ff;
-  border-radius: 999px;
-  padding: 6px 16px;
-  font-size: 12px;
-  color: #111;
+.lp-card {
+  border: 1px solid #eceef2;
+  border-radius: 16px;
+  padding: 14px;
   background: #fff;
+}
+
+.lp-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.lp-card__pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lp-card__icons {
+  display: flex;
+  align-items: center;
+
+  img,
+  .crypto-icon-placeholder {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: #f5f6f8;
+    object-fit: cover;
+  }
+
+  img + img,
+  img + .crypto-icon-placeholder,
+  .crypto-icon-placeholder + img {
+    margin-left: -8px;
+  }
+}
+
+.lp-card__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+}
+
+.lp-card__fee {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #8e8e93;
+}
+
+.lp-card__manage {
+  border: none;
+  background: transparent;
+  color: #3b59f6;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.lp-card__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  border-top: 1px solid #f0f1f4;
+  padding-top: 12px;
+
+  > div {
+    text-align: center;
+    padding: 0 4px;
+
+    &:not(:last-child) {
+      border-right: 1px solid #f0f1f4;
+    }
+  }
+
+  em {
+    display: block;
+    font-style: normal;
+    font-size: 11px;
+    color: #8e8e93;
+    margin-bottom: 4px;
+  }
+
+  strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+    word-break: break-all;
+  }
 }
 
 .empty-state {
   text-align: center;
-  color: #9ca4ab;
-  font-size: 14px;
-  padding: 40px 0;
+  padding: 48px 16px 56px;
 }
 
-@media (max-width: 768px) {
+.empty-state__img {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 16px;
+  display: block;
+  object-fit: contain;
+}
 
-  .token-table__head,
-  .token-table__row {
-    grid-template-columns: 1.8fr repeat(4, 1fr);
-    gap: 4px;
+.empty-state__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #8e8e93;
+}
+
+.empty-state__desc {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #b0b3ba;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .my-page {
+    background: #f7f8fb;
   }
 
-  .token-table__cell,
-  .token-table__head {
-    font-size: 12px;
+  .my-wrap {
+    width: 100%;
+    max-width: 1280px;
+    margin: 28px auto 48px;
+    padding: 28px 32px 36px;
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid rgba(16, 24, 40, 0.06);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+    box-sizing: border-box;
   }
 
-  .token-name {
-    font-size: 13px;
+  .asset-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'user user'
+      'label value'
+      'addr addr';
+    column-gap: 24px;
+    row-gap: 6px;
+    align-items: end;
+    padding-bottom: 8px;
   }
 
-  .token-table__cell--token {
-    gap: 8px;
+  .asset-head__user {
+    grid-area: user;
+    margin-bottom: 12px;
   }
 
-  .table-avatar {
-    width: 36px;
-    height: 36px;
+  .asset-head__label {
+    grid-area: label;
+    align-self: end;
+  }
+
+  .asset-head__value {
+    grid-area: value;
+    margin: 0;
+    font-size: 44px;
+    text-align: right;
+  }
+
+  .asset-head__addr {
+    grid-area: addr;
+    margin-top: 4px;
+  }
+
+  .action-primary {
+    margin-top: 28px;
+    gap: 16px;
+    max-width: 480px;
+  }
+
+  .action-secondary {
+    margin-top: 14px;
+    max-width: 640px;
+    gap: 12px;
+
+    button {
+      height: 44px;
+      font-size: 13px;
+    }
+  }
+
+  .section-tabs {
+    margin-top: 32px;
+  }
+
+  .section-tabs__item {
+    padding-left: 18px;
+    padding-right: 18px;
+    font-size: 15px;
+  }
+
+  .section-card {
+    padding-top: 22px;
+  }
+
+  .portfolio-item,
+  .fav-item {
+    padding-left: 4px;
+    padding-right: 4px;
   }
 }
 </style>
