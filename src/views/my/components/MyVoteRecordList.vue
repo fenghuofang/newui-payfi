@@ -4,6 +4,7 @@
       <van-button
         type="primary"
         block
+        class="claim-all-btn"
         :disabled="claimableCount === 0"
         @click="emit('claim-all')"
       >
@@ -96,70 +97,93 @@ const { t } = useI18n()
 </script>
 
 <style scoped lang="scss">
+.records-wrap {
+  padding: 0;
+}
+
 .records-list {
-  padding: 16px;
+  padding-top: 12px;
 }
 
 .claim-all-bar {
-  padding: 16px 16px 0;
+  padding: 0 0 4px;
+
+  .claim-all-btn {
+    height: 44px;
+    border-radius: 999px;
+    font-weight: 700;
+    background: linear-gradient(180deg, #4a6ef0 0%, #3659df 100%);
+    border: none;
+    box-shadow: 0 8px 18px rgba(54, 89, 223, 0.22);
+
+    &:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+    }
+  }
 
   .claim-summary {
     margin-top: 8px;
     text-align: center;
     font-size: 12px;
-    color: #999;
+    color: #98a2b3;
   }
 }
 
 .record-card {
-  background: #fff;
-  border-radius: 12px;
+  background: #ffffff;
+  border-radius: 18px;
   padding: 16px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 12px;
+  border: 1px solid #e4ecfb;
+  box-shadow: 0 8px 20px rgba(54, 89, 223, 0.05);
 
   .record-header {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 12px;
 
     .record-option {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
 
       &.support {
-        color: #52c41a;
+        color: #16a34a;
       }
 
       &.oppose {
-        color: #ff4d4f;
+        color: #ef4444;
       }
     }
 
     .record-status {
-      padding: 2px 8px;
-      border-radius: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 12px;
+      font-weight: 600;
 
       &.pending {
-        background: #e6e6e6;
-        color: #666;
+        background: #f2f4f7;
+        color: #667085;
       }
 
       &.confirmed {
-        background: #e6f7ff;
-        color: #1890ff;
+        background: rgba(54, 89, 223, 0.1);
+        color: #3659df;
       }
 
-      &.claimable {
-        background: #fff7e6;
-        color: #fa8c16;
+      &.claimable,
+      &.claim_failed {
+        background: #fff7ed;
+        color: #ea580c;
       }
 
       &.claimed,
       &.refunded {
-        background: #f6ffed;
-        color: #52c41a;
+        background: rgba(34, 197, 94, 0.12);
+        color: #16a34a;
       }
     }
   }
@@ -173,21 +197,21 @@ const { t } = useI18n()
     font-size: 14px;
 
     .label {
-      color: #999;
+      color: #98a2b3;
     }
 
     .value {
-      color: #333;
-      font-weight: 500;
+      color: #101828;
+      font-weight: 600;
     }
   }
 
   .record-time {
     font-size: 12px;
-    color: #999;
+    color: #98a2b3;
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px dashed #eee;
+    border-top: 1px solid #eef2f8;
   }
 }
 </style>

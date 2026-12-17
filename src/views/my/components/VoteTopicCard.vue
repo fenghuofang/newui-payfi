@@ -92,7 +92,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import VoteResultBars from './VoteResultBars.vue'
 
@@ -165,62 +165,65 @@ const emitVote = (isSupport) => {
 
 <style scoped lang="scss">
 .topic-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  border: 1px solid #e4ecfb;
+  box-shadow: 0 12px 28px rgba(54, 89, 223, 0.06);
 }
 
 .topic-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 12px;
 
   .topic-title {
     font-size: 16px;
-    font-weight: 600;
-    color: #333;
+    font-weight: 700;
+    color: #101828;
     margin: 0;
     flex: 1;
-    margin-right: 12px;
+    line-height: 1.4;
   }
 
   .topic-status {
+    flex-shrink: 0;
     padding: 4px 10px;
-    border-radius: 12px;
+    border-radius: 999px;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
 
     &.pending {
-      background: #e6e6e6;
-      color: #666;
+      background: #f2f4f7;
+      color: #667085;
     }
 
     &.active {
-      background: #e6f7ff;
-      color: #1890ff;
+      background: rgba(54, 89, 223, 0.1);
+      color: #3659df;
     }
 
     &.closed {
-      background: #f6ffed;
-      color: #52c41a;
+      background: rgba(34, 197, 94, 0.12);
+      color: #16a34a;
     }
 
     &.cancelled {
-      background: #fff1f0;
-      color: #ff4d4f;
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
     }
   }
 }
 
 .topic-description {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 
   .description-text {
     font-size: 14px;
-    color: #666;
+    color: #667085;
     line-height: 1.6;
     white-space: pre-line;
     word-break: break-word;
@@ -242,7 +245,7 @@ const emitVote = (isSupport) => {
     margin-top: 8px;
     padding: 4px 0;
     font-size: 13px;
-    color: #1890ff;
+    color: #3659df;
     cursor: pointer;
     user-select: none;
 
@@ -253,35 +256,40 @@ const emitVote = (isSupport) => {
 }
 
 .vote-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin-bottom: 14px;
   padding: 12px;
-  background: #f8f8f8;
-  border-radius: 8px;
+  background: #f7faff;
+  border: 1px solid #e8effc;
+  border-radius: 14px;
 
   .info-item {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 4px;
+    min-width: 0;
 
     .label {
-      font-size: 13px;
-      color: #999;
+      font-size: 12px;
+      color: #98a2b3;
     }
 
     .value {
       font-size: 13px;
-      color: #333;
-      font-weight: 500;
+      color: #101828;
+      font-weight: 600;
+      word-break: break-word;
     }
   }
 
   .countdown-item {
+    grid-column: 1 / -1;
+
     .countdown {
-      color: #fa8c16;
-      font-weight: 600;
+      color: #3659df;
+      font-weight: 700;
     }
   }
 }
@@ -289,20 +297,24 @@ const emitVote = (isSupport) => {
 .vote-actions {
   display: flex;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-top: 4px;
 
   .vote-btn {
     flex: 1;
-    border-radius: 8px;
+    height: 42px;
+    border-radius: 999px;
+    font-weight: 700;
 
     &.support-btn {
-      background: #52c41a;
-      border-color: #52c41a;
+      background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
+      border-color: #16a34a;
+      box-shadow: 0 8px 16px rgba(22, 163, 74, 0.22);
     }
 
     &.oppose-btn {
-      background: #ff4d4f;
-      border-color: #ff4d4f;
+      background: #ffffff;
+      border: 1px solid #fda4a4;
+      color: #ef4444;
     }
   }
 
@@ -313,10 +325,10 @@ const emitVote = (isSupport) => {
     justify-content: center;
     gap: 6px;
     padding: 12px;
-    background: #fff7e6;
-    border: 1px solid #ffd591;
-    border-radius: 8px;
-    color: #fa8c16;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 14px;
+    color: #ea580c;
     font-size: 14px;
     font-weight: 500;
 

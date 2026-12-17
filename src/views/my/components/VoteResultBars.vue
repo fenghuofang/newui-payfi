@@ -51,7 +51,11 @@ const { t } = useI18n()
 
 <style scoped lang="scss">
 .vote-results {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  padding: 12px;
+  background: #f7faff;
+  border: 1px solid #e8effc;
+  border-radius: 14px;
 
   .result-item {
     margin-bottom: 12px;
@@ -66,46 +70,47 @@ const { t } = useI18n()
       margin-bottom: 6px;
 
       .label {
-        font-size: 14px;
-        font-weight: 500;
+        font-size: 13px;
+        font-weight: 600;
       }
 
       .count {
         font-size: 13px;
-        color: #999;
+        font-weight: 600;
+        color: #667085;
       }
     }
 
     .progress-bar {
       height: 8px;
-      background: #e8e8e8;
-      border-radius: 4px;
+      background: #e8effc;
+      border-radius: 999px;
       overflow: hidden;
 
       .progress-fill {
         height: 100%;
-        border-radius: 4px;
+        border-radius: 999px;
         transition: width 0.3s ease;
       }
     }
 
     &.support {
       .label {
-        color: #52c41a;
+        color: #16a34a;
       }
 
       .progress-fill {
-        background: linear-gradient(90deg, #52c41a, #73d13d);
+        background: linear-gradient(90deg, #22c55e, #4ade80);
       }
     }
 
     &.oppose {
       .label {
-        color: #ff4d4f;
+        color: #ef4444;
       }
 
       .progress-fill {
-        background: linear-gradient(90deg, #ff4d4f, #ff7875);
+        background: linear-gradient(90deg, #ef4444, #fb7185);
       }
     }
   }

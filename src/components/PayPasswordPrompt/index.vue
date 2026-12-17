@@ -92,23 +92,24 @@ onBeforeUnmount(() => registerPayPasswordPrompt(null))
 .pay-password {
   width: 90vw;
   max-width: 400px;
-  padding: 28px 24px 24px;
+  padding: 28px 22px 22px;
   background: #ffffff;
   border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(15, 40, 90, 0.12);
 }
 
 .pay-password__title {
   font-size: 18px;
-  font-weight: 700;
-  color: #111111;
+  font-weight: 800;
+  color: #101828;
   text-align: center;
 }
 
 .pay-password__desc {
   margin: 12px 0 20px;
-  font-size: 14px;
-  line-height: 22px;
-  color: #666666;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #667085;
   text-align: center;
 }
 
@@ -116,7 +117,8 @@ onBeforeUnmount(() => registerPayPasswordPrompt(null))
   display: block;
   margin-bottom: 8px;
   font-size: 13px;
-  color: #374151;
+  font-weight: 600;
+  color: #101828;
 }
 
 .pay-password__input {
@@ -124,15 +126,22 @@ onBeforeUnmount(() => registerPayPasswordPrompt(null))
   height: 46px;
   margin-bottom: 20px;
   padding: 0 14px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e4e7ec;
   border-radius: 12px;
   outline: none;
-  font-size: 16px;
-  color: #111111;
+  font-size: 15px;
+  color: #101828;
   box-sizing: border-box;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus {
-    border-color: #7d41ff;
+    border-color: #3659df;
+    box-shadow: 0 0 0 3px rgba(54, 89, 223, 0.12);
+  }
+
+  &::placeholder {
+    color: #98a2b3;
   }
 }
 
@@ -144,21 +153,22 @@ onBeforeUnmount(() => registerPayPasswordPrompt(null))
 .pay-password__cancel,
 .pay-password__submit {
   flex: 1;
-  height: 46px;
+  height: 48px;
   border: none;
-  border-radius: 24px;
+  border-radius: 999px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .pay-password__cancel {
-  background: #f3f4f6;
-  color: #374151;
+  background: #f2f4f7;
+  color: #344054;
 }
 
 .pay-password__submit {
-  background: #7d41ff;
+  background: linear-gradient(180deg, #4a6ef0 0%, #3659df 100%);
   color: #ffffff;
+  box-shadow: 0 10px 22px rgba(54, 89, 223, 0.28);
 }
 </style>

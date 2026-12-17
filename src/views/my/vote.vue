@@ -618,52 +618,101 @@ onUnmounted(() => {
 <style scoped lang="scss">
 .vote-page {
   min-height: 100vh;
-  background: #f5f5f5;
+  background-color: #f7faff;
+  background-image: radial-gradient(80% 45% at 50% 0%, rgba(54, 89, 223, 0.08), transparent 70%);
 }
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: #fff;
-  border-bottom: 1px solid #eee;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(16, 24, 40, 0.06);
 
   .back {
-    font-size: 20px;
-    color: #333;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f2f4f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #101828;
     cursor: pointer;
   }
 
   .title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #333;
+    font-size: 17px;
+    font-weight: 700;
+    color: #101828;
   }
 
   .placeholder {
-    width: 20px;
+    width: 36px;
   }
 }
 
 .vote-tabs {
   :deep(.van-tabs__wrap) {
-    background: #fff;
+    position: sticky;
+    top: 60px;
+    z-index: 19;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #eef2f8;
+  }
+
+  :deep(.van-tab) {
+    color: #98a2b3;
+    font-weight: 600;
+  }
+
+  :deep(.van-tab--active) {
+    color: #3659df;
+  }
+
+  :deep(.van-tabs__line) {
+    background: #3659df;
+    width: 28px !important;
+    height: 3px;
+    border-radius: 99px;
+  }
+
+  :deep(.van-tabs__nav) {
+    background: transparent;
+  }
+
+  :deep(.van-tabs__content) {
+    padding-bottom: 28px;
   }
 }
 
 .loading-state {
   display: flex;
   justify-content: center;
-  padding: 50px 0;
+  padding: 64px 0;
 }
 
-.topics-list {
+.topics-list,
+.records-wrap {
+  width: min(100%, 800px);
+  margin: 0 auto;
   padding: 16px;
+  box-sizing: border-box;
 }
 
 .empty-state {
-  padding: 50px 0;
-}
+  padding: 72px 16px;
 
+  :deep(.van-empty__description) {
+    color: #98a2b3;
+    font-size: 14px;
+  }
+}
 </style>

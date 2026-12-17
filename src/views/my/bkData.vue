@@ -21,10 +21,10 @@
       </div>
     </header> -->
 
-    <main class="bk-content pt-[86px] px-[16px] pb-[24px] max-w-[800px] mx-auto">
+    <main class="bk-content">
       <!-- LP Data -->
       <section class="bk-lp">
-        <div class="flex items-center gap-[35px] mb-[20px]">
+        <div class="bk-lp__stats">
           <!-- <div>
             <div class="bk-lp__label">{{ _t18('bk_2') }}</div>
             <div class="bk-lp__value">{{ FROMATNUMBER(satoshiToBTC(Number(btcReserve), 3)) }} BTC</div>
@@ -33,9 +33,9 @@
             <div class="stat-label">{{ _t18('trade_3') }}</div>
             <div class="stat-value">{{ FROMATNUMBER(satoshiToBTC(Number(gettokenInfo.marketcap), 2)) }} BTC</div>
           </div>
-          <div class="stat-card" >
-              <div class="stat-label">{{ _t18('trade_59') }}</div>
-              <div class="stat-value token-detail-value--green">{{liquidityInfo.addBtcAmount}} BTC</div>
+          <div class="stat-card">
+            <div class="stat-label">{{ _t18('trade_59') }}</div>
+            <div class="stat-value token-detail-value--green">{{ liquidityInfo.addBtcAmount }} BTC</div>
           </div>
         </div>
         <div class="bk-lp__row">
@@ -45,7 +45,7 @@
           </div>
           <div class="bk-lp__col">
             <div class="bk-lp__sublabel">{{ _t18('bk_4') }}</div>
-            <div class="bk-lp__subvalue bk-lp__subvalue--green">{{ (lpData.myRatio*100).toFixed(4) }}%</div>
+            <div class="bk-lp__subvalue bk-lp__subvalue--green">{{ (lpData.myRatio * 100).toFixed(4) }}%</div>
           </div>
           <div class="bk-lp__col">
             <div class="bk-lp__sublabel">{{ _t18('bk_5') }}</div>
@@ -270,14 +270,43 @@
       <div class="bk-vote-card mt-10px">
         <div class="bk-vote-card__content" @click="router.push('/bk2/vote')">
           <div class="bk-vote-card__icon">
-            <van-icon name="vote" size="24" color="#1890ff" />
+            <svg
+              class="bk-vote-card__svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <rect
+                x="4"
+                y="3.5"
+                width="16"
+                height="17"
+                rx="3"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M8 9.5h8M8 13h5.5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M15.2 15.2l1.3 1.3 2.5-2.6"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </div>
           <div class="bk-vote-card__info">
             <div class="bk-vote-card__title">{{ _t18('bk_vote_title', '社区投票') }}</div>
             <div class="bk-vote-card__desc">{{ _t18('bk_vote_desc', '参与BK2社区治理投票') }}</div>
           </div>
           <div class="bk-vote-card__arrow">
-            <van-icon name="arrow" size="18" color="#999" />
+            <van-icon name="arrow" size="18" color="#98a2b3" />
           </div>
         </div>
       </div>
@@ -320,8 +349,13 @@
       <div class="bk-rewards-header">
         <h3 class="bk-section-title">{{ _t18('bk_27') }}</h3>
         <div class="bk-rewards__filters">
-          <span v-for="f in rewardFilters" :key="f.value" class="bk-rewards__filter"
-            :class="{ 'is-active': activeFilter === f.value }" @click="activeFilter = f.value">
+          <span
+            v-for="f in rewardFilters"
+            :key="f.value"
+            class="bk-rewards__filter"
+            :class="{ 'is-active': activeFilter === f.value }"
+            @click="activeFilter = f.value"
+          >
             {{ _t18(f.labelKey) }}
           </span>
         </div>
@@ -1576,8 +1610,10 @@ const onRewardScroll = (e) => {
 <style scoped lang="scss">
 .bk-page {
   min-height: 100vh;
-  background-color: #f5f5f7;
-  background-image: url('@/assets/imgs/bkbg.png');
+  background-color: #f7faff;
+  background-image:
+    radial-gradient(80% 50% at 50% 0%, rgba(54, 89, 223, 0.08), transparent 70%),
+    url('@/assets/imgs/bkbg.png');
   background-size: cover;
   background-position: center;
   padding-bottom: 40px;
@@ -1644,23 +1680,34 @@ const onRewardScroll = (e) => {
 }
 
 .bk-content {
+  width: min(100%, 800px);
   margin: 0 auto;
+  padding: 76px 16px 32px;
+  box-sizing: border-box;
 }
 
 .bk-section-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1e293b;
-  margin: 24px 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #101828;
+  margin: 22px 0 12px;
 }
 
 /* LP Section */
 .bk-lp {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 18px 16px;
+  border: 1px solid #e4ecfb;
+  box-shadow: 0 12px 28px rgba(54, 89, 223, 0.06);
   margin-bottom: 16px;
+
+  &__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
 
   &__label {
     font-size: 11px;
@@ -1677,14 +1724,15 @@ const onRewardScroll = (e) => {
   }
 
   &__row {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid #eef2f8;
   }
 
   &__col {
-    flex: 1;
-    min-width: 80px;
+    min-width: 0;
   }
 
   &__sublabel {
@@ -1714,10 +1762,11 @@ const onRewardScroll = (e) => {
   &__card {
     flex: 1;
     min-width: 140px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px;
+    border: 1px solid #e4ecfb;
+    box-shadow: 0 8px 20px rgba(54, 89, 223, 0.05);
   }
 
   &__header {
@@ -1793,10 +1842,10 @@ const onRewardScroll = (e) => {
 }
 
 .bk-community__identity {
-  border-radius: 24px;
+  border-radius: 22px;
   padding: 20px;
-  background: linear-gradient(135deg, #f3e8ff 0%, #dbeafe 100%);
-  border: 1px solid #ffffff;
+  background: linear-gradient(135deg, #e8efff 0%, #dbe7ff 52%, #eef3ff 100%);
+  border: 1px solid rgba(54, 89, 223, 0.12);
 }
 
 .bk-community__top {
@@ -1831,12 +1880,12 @@ const onRewardScroll = (e) => {
 
 .bk-community__badge {
   display: inline-block;
-  background: #7c3aed;
+  background: #3659df;
   color: #fff;
   padding: 4px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .bk-community__gen {
@@ -1856,16 +1905,18 @@ const onRewardScroll = (e) => {
 .bk-community__subcard {
   flex: 1;
   min-width: 120px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(54, 89, 223, 0.1);
+  border-radius: 14px;
   padding: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px rgba(54, 89, 223, 0.05);
 }
 
 .bk-community__node {
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 20px;
-  background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
+  background: linear-gradient(135deg, #eef3ff 0%, #e4ecfb 100%);
+  border: 1px solid rgba(54, 89, 223, 0.12);
   display: flex;
   gap: 16px;
   align-items: center;
@@ -1884,9 +1935,9 @@ const onRewardScroll = (e) => {
 .bk-community__node-icon {
   width: 40px;
   height: 40px;
-  background: rgba(255, 255, 255, 0.8);
+  background: #ffffff;
   border-radius: 50%;
-  border: 1px solid #fef3c7;
+  border: 1px solid #e4ecfb;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1936,10 +1987,11 @@ const onRewardScroll = (e) => {
 .bk-earnings__card {
   flex: 1;
   min-width: 140px;
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  border: 1px solid #e4ecfb;
+  box-shadow: 0 8px 20px rgba(54, 89, 223, 0.05);
 }
 
 .bk-earnings__label {
@@ -1955,7 +2007,7 @@ const onRewardScroll = (e) => {
   color: #111;
 
   &--orange {
-    color: #f59e0b;
+    color: #3659df;
   }
 }
 
@@ -1970,10 +2022,11 @@ const onRewardScroll = (e) => {
 .bk-claim__card {
   flex: 1;
   min-width: 140px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  border: 1px solid #e4ecfb;
+  box-shadow: 0 8px 20px rgba(54, 89, 223, 0.05);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1998,7 +2051,7 @@ const onRewardScroll = (e) => {
   color: #111;
 
   &--orange {
-    color: #f59e0b;
+    color: #3659df;
   }
 }
 
@@ -2011,9 +2064,9 @@ const onRewardScroll = (e) => {
 .bk-claim__btn {
   margin-top: 4px;
   padding: 10px 16px;
-  border-radius: 12px;
+  border-radius: 999px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   border: 1px solid #e2e8f0;
   background: #fff;
   color: #64748b;
@@ -2031,12 +2084,14 @@ const onRewardScroll = (e) => {
   }
 
   &--primary {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    border-color: #f59e0b;
+    background: linear-gradient(180deg, #4a6ef0 0%, #3659df 100%);
+    border-color: #3659df;
     color: #fff;
+    border-radius: 999px;
+    box-shadow: 0 8px 18px rgba(54, 89, 223, 0.22);
 
     &:not(:disabled):hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
   }
 }
@@ -2044,9 +2099,10 @@ const onRewardScroll = (e) => {
 /* Rewards Section */
 .bk-rewards-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 24px 0 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 22px 0 14px;
 
   .bk-section-title {
     margin: 0;
@@ -2056,26 +2112,39 @@ const onRewardScroll = (e) => {
 .bk-rewards__filters {
   display: flex;
   align-items: center;
-  gap: 16px;
-  background: #ffffff;
-  padding: 4px 12px;
-  border-radius: 22px;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 0 2px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .bk-rewards__filter {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  flex-shrink: 0;
+  font-size: 13px;
   line-height: 1;
-  padding: 4px 0;
+  padding: 8px 14px;
   white-space: nowrap;
-  color: #9ca3af;
+  color: #667085;
   cursor: pointer;
+  background: #ffffff;
+  border: 1px solid #e4ecfb;
+  border-radius: 999px;
+  transition: all 0.2s ease;
 
   &.is-active {
-    color: #111;
-    font-weight: 600;
+    color: #ffffff;
+    font-weight: 700;
+    background: linear-gradient(180deg, #4a6ef0 0%, #3659df 100%);
+    border-color: #3659df;
+    box-shadow: 0 6px 14px rgba(54, 89, 223, 0.22);
   }
 }
 
@@ -2089,10 +2158,11 @@ const onRewardScroll = (e) => {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid #e4ecfb;
+  box-shadow: 0 6px 16px rgba(54, 89, 223, 0.04);
 }
 
 .bk-rewards__badge {
@@ -2192,11 +2262,11 @@ const onRewardScroll = (e) => {
 
 /* 统一的奖励卡片 */
 .bk-reward-unified-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: #ffffff;
   border-radius: 20px;
-  padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  padding: 18px;
+  box-shadow: 0 12px 28px rgba(54, 89, 223, 0.06);
+  border: 1px solid #e4ecfb;
 }
 
 .bk-reward-unified__header {
@@ -2213,7 +2283,7 @@ const onRewardScroll = (e) => {
   height: 44px;
   border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  background: linear-gradient(180deg, #4a6ef0 0%, #3659df 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2240,10 +2310,10 @@ const onRewardScroll = (e) => {
 
 .bk-reward-unified__item {
   width: 100%;
-  background: rgba(248, 250, 252, 0.6);
+  background: #f7faff;
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border: 1px solid #e4ecfb;
 }
 
 .bk-reward-unified__item-header {
@@ -2302,18 +2372,27 @@ const onRewardScroll = (e) => {
   color: #64748b;
 }
 
+.stat-card {
+  min-width: 0;
+  padding: 12px 12px 14px;
+  border-radius: 14px;
+  background: #f7faff;
+  border: 1px solid #e8effc;
+}
+
 .stat-label {
   font-size: 12px;
   font-weight: 500;
-  color: #6b7280;
+  color: #667085;
   margin-bottom: 8px;
 }
 
 .stat-value {
   font-size: 18px;
-  font-weight: 700;
-  color: #1f2937;
+  font-weight: 800;
+  color: #101828;
   word-break: break-word;
+  letter-spacing: -0.02em;
 }
 
 .token-detail-label {
@@ -2342,7 +2421,7 @@ const onRewardScroll = (e) => {
   color: #1e293b;
 
   &--highlight {
-    color: #f59e0b;
+    color: #3659df;
   }
 }
 
@@ -2350,21 +2429,23 @@ const onRewardScroll = (e) => {
   width: 100%;
   min-height: 40px;
   font-size: 14px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  font-weight: 700;
+  background: linear-gradient(180deg, #4a6ef0 0%, #3659df 100%);
   color: white;
   border: none;
-  border-radius: 10px;
+  border-radius: 999px;
   cursor: pointer;
   transition: opacity 0.2s;
+  box-shadow: 0 8px 16px rgba(54, 89, 223, 0.2);
 
   &:hover:not(:disabled) {
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    box-shadow: none;
   }
 }
 
@@ -2382,10 +2463,10 @@ const onRewardScroll = (e) => {
 }
 
 .bk-reward-bk2-card {
-  background: rgba(248, 250, 252, 0.6);
+  background: #f7faff;
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border: 1px solid #e4ecfb;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2446,29 +2527,32 @@ const onRewardScroll = (e) => {
   width: 100%;
   min-height: 36px;
   font-size: 13px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #00a86b 0%, #10b981 100%);
+  font-weight: 700;
+  background: linear-gradient(180deg, #4a6ef0 0%, #3659df 100%);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
   transition: opacity 0.2s;
+  box-shadow: 0 6px 14px rgba(54, 89, 223, 0.2);
 
   &:hover:not(:disabled) {
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    box-shadow: none;
   }
 }
 
 /* 社区投票入口卡片 */
 .bk-vote-card {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e4ecfb;
+  box-shadow: 0 8px 20px rgba(54, 89, 223, 0.05);
 
   &__content {
     display: flex;
@@ -2477,19 +2561,26 @@ const onRewardScroll = (e) => {
     cursor: pointer;
 
     &:active {
-      background: #f5f5f5;
+      background: #f7faff;
     }
   }
 
   &__icon {
     width: 44px;
     height: 44px;
-    background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);
+    background: linear-gradient(135deg, #e8efff 0%, #d4e0ff 100%);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-right: 12px;
+    color: #3659df;
+    flex-shrink: 0;
+  }
+
+  &__svg {
+    width: 22px;
+    height: 22px;
   }
 
   &__info {
@@ -2498,19 +2589,20 @@ const onRewardScroll = (e) => {
 
   &__title {
     font-size: 15px;
-    font-weight: 600;
-    color: #333;
+    font-weight: 700;
+    color: #101828;
     margin-bottom: 4px;
   }
 
   &__desc {
     font-size: 13px;
-    color: #999;
+    color: #98a2b3;
   }
 
   &__arrow {
     display: flex;
     align-items: center;
+    color: #98a2b3;
   }
 }
 

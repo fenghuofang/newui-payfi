@@ -3,6 +3,7 @@
     :show="show"
     :title="isSupport ? t('vote.supportTitle', '支持投票') : t('vote.opposeTitle', '反对投票')"
     show-cancel-button
+    class="vote-dialog"
     @update:show="onShowChange"
     @confirm="emit('confirm')"
     @closed="emit('closed')"
@@ -99,7 +100,7 @@ defineProps({
   },
   actualPayment: {
     type: [String, Number],
-    default: 0,
+    default: '0',
   },
   countdownText: {
     type: String,
@@ -107,15 +108,15 @@ defineProps({
   },
 })
 
-const emit = defineEmits(['update:show', 'update:amount', 'confirm', 'closed', 'set-max'])
+const emit = defineEmits(['update:show', 'update:amount', 'set-max', 'confirm', 'closed'])
 const { t } = useI18n()
 
-const onShowChange = (value) => {
-  emit('update:show', value)
+const onShowChange = (val) => {
+  emit('update:show', val)
 }
 
-const onAmountChange = (value) => {
-  emit('update:amount', value)
+const onAmountChange = (val) => {
+  emit('update:amount', val)
 }
 </script>
 
@@ -125,10 +126,11 @@ const onAmountChange = (value) => {
 
   .dialog-topic-title {
     font-size: 15px;
-    font-weight: 500;
-    color: #333;
+    font-weight: 700;
+    color: #101828;
     margin-bottom: 12px;
     text-align: center;
+    line-height: 1.4;
   }
 
   .balance-info {
@@ -137,25 +139,26 @@ const onAmountChange = (value) => {
     align-items: center;
     gap: 8px;
     margin-bottom: 16px;
-    padding: 8px 16px;
-    background: #f0f7ff;
-    border-radius: 8px;
+    padding: 10px 16px;
+    background: #f0f4ff;
+    border: 1px solid #e4ecfb;
+    border-radius: 12px;
 
     .balance-label {
       font-size: 13px;
-      color: #666;
+      color: #667085;
     }
 
     .balance-value {
       font-size: 14px;
-      font-weight: 600;
-      color: #1890ff;
+      font-weight: 700;
+      color: #3659df;
     }
 
     .balance-loading {
       display: inline-flex;
       align-items: center;
-      color: #1890ff;
+      color: #3659df;
     }
   }
 
@@ -164,19 +167,20 @@ const onAmountChange = (value) => {
 
     .input-label {
       font-size: 13px;
-      color: #666;
+      color: #667085;
       margin-bottom: 8px;
     }
 
     .vote-amount-input {
-      background: #f8f8f8;
-      border-radius: 8px;
+      background: #f7faff;
+      border: 1px solid #e4ecfb;
+      border-radius: 12px;
       padding: 4px 12px;
 
       :deep(.van-field__control) {
         font-size: 18px;
-        font-weight: 600;
-        color: #333;
+        font-weight: 700;
+        color: #101828;
       }
 
       :deep(.van-field__right-icon) {
@@ -185,11 +189,11 @@ const onAmountChange = (value) => {
 
       .max-btn {
         font-size: 12px;
-        font-weight: 600;
-        color: #1890ff;
-        padding: 4px 8px;
-        background: #e6f7ff;
-        border-radius: 4px;
+        font-weight: 700;
+        color: #3659df;
+        padding: 4px 10px;
+        background: rgba(54, 89, 223, 0.1);
+        border-radius: 999px;
         cursor: pointer;
       }
     }
@@ -197,8 +201,9 @@ const onAmountChange = (value) => {
 
   .vote-tips {
     padding: 12px;
-    background: #f8f8f8;
-    border-radius: 8px;
+    background: #f7faff;
+    border: 1px solid #e8effc;
+    border-radius: 12px;
     margin-bottom: 16px;
 
     .tip-row {
@@ -213,23 +218,23 @@ const onAmountChange = (value) => {
 
       &.highlight {
         padding-top: 8px;
-        border-top: 1px dashed #ddd;
+        border-top: 1px dashed #d0d5dd;
       }
 
       .tip-label {
         font-size: 13px;
-        color: #999;
+        color: #98a2b3;
       }
 
       .tip-value {
         font-size: 13px;
-        color: #333;
-        font-weight: 500;
+        color: #101828;
+        font-weight: 600;
 
         &.payment {
           font-size: 14px;
-          font-weight: 600;
-          color: #ff6b35;
+          font-weight: 700;
+          color: #3659df;
         }
       }
     }
@@ -241,19 +246,20 @@ const onAmountChange = (value) => {
     align-items: center;
     gap: 8px;
     padding: 12px;
-    background: #fff7e6;
-    border-radius: 8px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 12px;
     margin-bottom: 12px;
 
     .countdown-label {
       font-size: 13px;
-      color: #666;
+      color: #667085;
     }
 
     .countdown-timer {
       font-size: 14px;
-      font-weight: 600;
-      color: #fa8c16;
+      font-weight: 700;
+      color: #ea580c;
       font-family: monospace;
     }
   }
@@ -264,18 +270,33 @@ const onAmountChange = (value) => {
     justify-content: center;
     gap: 6px;
     padding: 10px 12px;
-    background: #f6ffed;
-    border-radius: 8px;
+    background: rgba(54, 89, 223, 0.08);
+    border-radius: 12px;
 
     .van-icon {
       font-size: 14px;
-      color: #52c41a;
+      color: #3659df;
     }
 
     span {
       font-size: 12px;
-      color: #52c41a;
+      color: #3659df;
+      line-height: 1.4;
     }
+  }
+}
+</style>
+
+<style lang="scss">
+.vote-dialog {
+  .van-dialog__header {
+    font-weight: 700;
+    color: #101828;
+  }
+
+  .van-dialog__confirm {
+    color: #3659df;
+    font-weight: 700;
   }
 }
 </style>
