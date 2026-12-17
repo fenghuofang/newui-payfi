@@ -95,7 +95,7 @@ const openWallet = () => window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
       <article class="mod mod--market market" @click="go('/trade')">
         <div class="market__head">
           <div class="market__brand">
-            <span class="market__icon"></span>
+            <img class="market__icon" src="@/assets/home-v2/icon-btc-market.png" alt="" />
             <div>
               <strong>BTC Market</strong>
               <em>{{ _t18('home_107') }}</em>
@@ -136,7 +136,7 @@ const openWallet = () => window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
             <span class="pill pill--glass right">{{ _t18('home_110') }}</span>
           </div>
           <div class="mod__txt row">
-            <span class="mini-ico"></span>
+            <img class="mini-ico" src="@/assets/home-v2/icon-gamefi.png" alt="" />
             <div>
               <p class="kicker">GAMEFI - {{ _t18('home_111') }}</p>
               <h3>{{ _t18('home_112') }}</h3>
@@ -153,7 +153,7 @@ const openWallet = () => window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
             <span class="pill pill--white right">{{ _t18('home_114') }}</span>
           </div>
           <div class="mod__txt row">
-            <span class="mini-ico mini-ico--globe"></span>
+            <img class="mini-ico mini-ico--globe" src="@/assets/home-v2/icon-borderless.png" alt="" />
             <div>
               <p class="kicker">BORDERLESS PORT · {{ _t18('home_115') }}</p>
               <h3>{{ _t18('home_116') }}</h3>
@@ -197,7 +197,7 @@ const openWallet = () => window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
       <article class="mod mod--wallet wallet" @click="openWallet">
         <div class="wallet__icons">
           <div class="wallet__brand">
-            <img class="wallet__logo" src="@/assets/home-v2/icon-elephant.svg" alt="" />
+            <img class="wallet__logo" src="@/assets/home-v2/icon-elephant.png" alt="" />
             <span>{{ _t18('home_153') }}</span>
           </div>
           <div class="wallet__bridge" aria-hidden="true">
@@ -662,11 +662,12 @@ const openWallet = () => window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
 }
 
 .market__icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #3659df, #6b93ff);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   flex-shrink: 0;
+  display: block;
+  object-fit: cover;
 }
 
 .market__go {
@@ -805,8 +806,6 @@ const openWallet = () => window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: #eef3ff;
-    box-shadow: inset 0 0 0 1px rgba(54, 89, 223, 0.08);
   }
 }
 
@@ -814,25 +813,13 @@ const openWallet = () => window.open('https://bkbtc.btcfirwa.fun/#/', '_blank')
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #3659df, #6b93ff);
   flex-shrink: 0;
+  display: block;
+  object-fit: cover;
 
   &--globe {
-    position: relative;
-    background: #eef3ff;
-    box-shadow: inset 0 0 0 1px rgba(54, 89, 223, 0.1);
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 9px;
-      border-radius: 50%;
-      border: 2px solid #3659df;
-      background:
-        linear-gradient(#3659df, #3659df) center / 2px 100% no-repeat,
-        linear-gradient(#3659df, #3659df) center / 100% 2px no-repeat;
-      opacity: 0.85;
-    }
+    background: transparent;
+    box-shadow: none;
   }
 }
 

@@ -414,84 +414,75 @@ const stats = [
 .stats {
   position: relative;
   margin-top: 12px;
+  height: 98px;
   border-radius: 22px;
   overflow: hidden;
-  min-height: 112px;
-  background:
-    linear-gradient(118deg, #0b1a44 0%, #1a3fad 48%, #2f5fff 100%);
-  box-shadow: 0 12px 28px rgba(27, 63, 156, 0.22);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      repeating-linear-gradient(
-        -28deg,
-        transparent 0 18px,
-        rgba(140, 180, 255, 0.08) 18px 19px
-      );
-    pointer-events: none;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url('@/assets/home-v2/bg-stats-bar.png') center / 100% 100% no-repeat;
-    opacity: 0.55;
-    mix-blend-mode: soft-light;
-    pointer-events: none;
-  }
+  isolation: isolate;
+  box-sizing: border-box;
+  background: url('@/assets/home-v2/bg-stats-bar.png') center / 100% 100% no-repeat;
+  box-shadow: 0 10px 24px rgba(27, 63, 156, 0.22);
 }
 
 .stats__row {
   position: relative;
   z-index: 1;
+  height: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 22px 4px;
+  align-items: center;
+  padding: 0 6px;
 }
 
 .stats__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   color: #fff;
   position: relative;
-  padding: 0 6px;
+  height: 100%;
+  padding: 18px 4px 16px;
+  box-sizing: border-box;
+  gap: 0;
 
   &:not(:last-child)::after {
     content: '';
     position: absolute;
     right: 0;
-    top: 18%;
-    bottom: 18%;
+    top: 22px;
+    bottom: 22px;
     width: 1px;
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.16);
   }
 
   i {
     display: block;
-    width: 22px;
-    height: 3px;
-    margin: 0 auto;
+    width: 14px;
+    height: 2px;
     border-radius: 99px;
-    background: #5b9bff;
-    box-shadow: 0 0 8px rgba(91, 155, 255, 0.7);
+    background: #6aa6ff;
+    box-shadow: 0 0 5px rgba(106, 166, 255, 0.6);
+    flex-shrink: 0;
   }
 
   strong {
     display: block;
-    margin-top: 10px;
-    font-size: 24px;
-    font-weight: 800;
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 700;
     letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #ffffff;
   }
 
   span {
     display: block;
-    margin-top: 6px;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.78);
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.64);
   }
 }
 
@@ -551,16 +542,18 @@ const stats = [
     margin-top: 48px;
     width: 100%;
     max-width: none;
-    display: grid;
-    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
-    gap: 20px;
-    align-items: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
   }
 
   .price-shell {
     margin-top: 0;
-    max-width: none;
-    height: 100%;
+    width: 400px;
+    max-width: 400px;
+    flex: 0 0 400px;
+    height: auto;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -569,7 +562,7 @@ const stats = [
   }
 
   .price-card {
-    flex: 1;
+    flex: none;
     padding: 22px 22px 16px;
     border-radius: 20px;
   }
@@ -589,22 +582,55 @@ const stats = [
 
   .stats {
     margin-top: 0;
-    min-height: 0;
-    height: 100%;
-    display: flex;
-    align-items: center;
+    margin-left: auto;
+    width: auto;
+    max-width: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 160px;
+    min-height: 160px;
+    max-height: 160px;
+    border-radius: 24px;
+    /* PC 不用背景图，避免拉高后变形 */
+    background:
+      repeating-linear-gradient(
+        -28deg,
+        transparent 0 18px,
+        rgba(140, 180, 255, 0.08) 18px 19px
+      ),
+      linear-gradient(118deg, #0b1a44 0%, #1a3fad 48%, #2f5fff 100%);
+    box-shadow:
+      0 14px 32px rgba(27, 63, 156, 0.26),
+      inset 0 1px 0 rgba(180, 210, 255, 0.28);
   }
 
   .stats__row {
     width: 100%;
-    padding: 28px 8px;
+    height: 100%;
+  }
+
+  .stats__item {
+    height: 100%;
+    padding: 28px 12px;
+
+    &:not(:last-child)::after {
+      top: 32px;
+      bottom: 32px;
+    }
+  }
+
+  .stats__item i {
+    width: 18px;
+    height: 3px;
   }
 
   .stats__item strong {
+    margin-top: 12px;
     font-size: 28px;
   }
 
   .stats__item span {
+    margin-top: 8px;
     font-size: 13px;
   }
 }
@@ -620,8 +646,23 @@ const stats = [
   }
 
   .is-pc .hero-panel {
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    gap: 14px;
+    gap: 16px;
+  }
+
+  .is-pc .price-shell {
+    width: 360px;
+    max-width: 360px;
+    flex-basis: 360px;
+  }
+
+  .is-pc .stats {
+    height: 148px;
+    min-height: 148px;
+    max-height: 148px;
+  }
+
+  .is-pc .stats__item strong {
+    font-size: 24px;
   }
 }
 </style>
